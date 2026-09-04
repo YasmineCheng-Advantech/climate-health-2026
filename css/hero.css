@@ -245,23 +245,33 @@
    文字內容
    放在右半邊，跟插畫並排，位置用百分比對齊舞台的座標系。
    ========================================================================== */
+/* 標題垂直置中於舞台，並在這一欄裡水平置中 ——
+   心電圖是滿欄寬的，標題置中才會落在它的正中間。
+   logo 條則拉出這個流、固定在上方（見下方 .hero__orgs）。 */
 .hero__content {
   position: absolute;
   left: 46%; right: 0;
   top: 0; bottom: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;      /* 垂直置中，不用再去對齊原圖 logo 的位置 */
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
 }
 
 /* logo 是白底的裁切圖。與其想辦法讓白底消失，不如把它做成
    一張刻意的白色膠囊，讀起來是設計而不是去背沒去乾淨。 */
 .hero__orgs {
+  /* 拉出上面那個垂直置中的流，固定在欄位上方。
+     絕對定位的元素是 shrink-to-fit，只給 left:50% 的話可用寬度只剩一半，
+     三組 logo 會被擠成一團 —— 要明確給 max-content。 */
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.4vw, 22px);
-  margin-bottom: clamp(12px, 2vw, 26px);
   padding: clamp(6px, .8vw, 12px) clamp(12px, 1.6vw, 24px);
   background: rgba(255, 255, 255, .96);
   border-radius: 999px;
@@ -316,7 +326,7 @@
 .hero__title {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: clamp(2px, .5vw, 8px);
   font-size: clamp(26px, 3.2vw, 52px);
   font-weight: 900;
@@ -339,7 +349,10 @@
 
 /* 兩行標題之間的心電圖 */
 .hero__ecg {
+  /* SVG 的內在寬度會把標題容器一起撐開，線就比標題長一大截。
+     用 max-width 收住，讓線的長度跟標題相稱。 */
   width: 100%;
+  max-width: clamp(240px, 27vw, 430px);
   height: clamp(16px, 2.2vw, 34px);
   margin: clamp(1px, .3vw, 5px) 0;
   overflow: visible;
@@ -431,7 +444,14 @@
     padding: 0 4px;
     margin-top: -4%;
   }
-  .hero__orgs { justify-content: center; flex-wrap: wrap; gap: 8px 16px; }
+  /* 手機是直式排列，logo 條回到正常的流裡，不再絕對定位 */
+  .hero__orgs {
+    position: relative;
+    top: auto; left: auto;
+    transform: none;
+    justify-content: center; flex-wrap: wrap; gap: 8px 16px;
+    margin-bottom: clamp(12px, 2vw, 26px);
+  }
   .hero__title { align-items: center; font-size: clamp(26px, 6.6vw, 42px); }
   .hero__ecg { max-width: 300px; }
 }
