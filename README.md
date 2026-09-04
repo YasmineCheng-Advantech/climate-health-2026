@@ -1,7 +1,13 @@
 # 2026 氣候變遷與健康調適白皮書發布會 活動網站
 
+**測試網址**：https://yasminecheng-advantech.github.io/climate-health-2026/
+
 純靜態網站，沒有後端、沒有建置工具、沒有 npm 相依套件。
 主辦：保誠公益基金｜協辦：瀚亞投資、保誠人壽｜指導：國立臺灣師範大學
+
+> ⚠️ 目前頁面內容為設計稿示意，日期、講者、統計數字**皆未定案**。
+> `index.html` 已加上 `<meta name="robots" content="noindex, nofollow">` 擋搜尋引擎收錄，
+> 正式上線前記得移除。
 
 ---
 
