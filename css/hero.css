@@ -52,11 +52,11 @@
    這樣插畫的大小只跟舞台高度有關，不會隨螢幕變寬而無限放大。 */
 .hero__art,
 .hero__fx {
-  /* 放大到舞台高度的 118%，心臟才夠份量；上下超出的部分本來就是
-     空白與羽化區，被舞台裁掉沒關係。
-     再往左推，讓心臟對齊版面的左邊界 —— 原圖左側留了一段空白給緞帶。 */
-  left: -10%; top: -6%; right: auto;
-  height: 118%;
+  /* 放大到舞台高度的 130%，心形才夠份量。
+     top 跟著往上補 -8%：放大後心臟會往下長，不補的話底部會被
+     下面的資訊條切到。左右則往右挪，跟文字之間留出間距。 */
+  left: -8%; top: -8%; right: auto;
+  height: 130%;
   width: auto;
   aspect-ratio: 1121 / 635;
 }
@@ -75,8 +75,10 @@
 .hills--mid  { animation: hillBob 5.8s ease-in-out infinite -1.9s; }
 .hills--near { animation: hillBob 4.6s ease-in-out infinite -3.2s; }
 
-.hills--far  path { fill: #EDE8F2; opacity: .5; }
-.hills--mid  path { fill: #F2CDD1; opacity: .85; }
+/* 插畫是 multiply 疊上來的，山丘的顏色會透進心形下半。
+   最上面那層壓得最多，調淡一點讓心形的藍色透出來。 */
+.hills--far  path { fill: #EDE8F2; opacity: .38; }
+.hills--mid  path { fill: #F2CDD1; opacity: .76; }
 .hills--near path { fill: #F0DCB6; opacity: .9; }
 
 @keyframes hillDrift {
@@ -250,7 +252,7 @@
    logo 條則拉出這個流、固定在上方（見下方 .hero__orgs）。 */
 .hero__content {
   position: absolute;
-  left: 46%; right: 0;
+  left: 49%; right: 0;   /* 心臟放大後往右讓一點，兩邊才不會擠在一起 */
   top: 0; bottom: 0;
   display: flex;
   flex-direction: column;
