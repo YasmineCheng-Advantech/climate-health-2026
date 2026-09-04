@@ -52,10 +52,11 @@
    這樣插畫的大小只跟舞台高度有關，不會隨螢幕變寬而無限放大。 */
 .hero__art,
 .hero__fx {
-  /* 往左推一點，讓心臟對齊版面的左邊界 ——
-     原圖的左側本來就留了一段空白給緞帶延伸。 */
-  left: -7%; top: 0; right: auto;
-  height: 100%;
+  /* 放大到舞台高度的 118%，心臟才夠份量；上下超出的部分本來就是
+     空白與羽化區，被舞台裁掉沒關係。
+     再往左推，讓心臟對齊版面的左邊界 —— 原圖左側留了一段空白給緞帶。 */
+  left: -10%; top: -6%; right: auto;
+  height: 118%;
   width: auto;
   aspect-ratio: 1121 / 635;
 }
@@ -63,18 +64,29 @@
 /* ==========================================================================
    天空與山丘
    ========================================================================== */
-.hills--far  g { animation: hillDrift 46s linear infinite; }
-.hills--mid  g { animation: hillDrift 34s linear infinite; }
-.hills--near g { animation: hillDrift 26s linear infinite; }
+/* 內層：橫向流動。路徑畫了兩倍寬，往左推一個畫布寬就接回同樣的波形。 */
+.hills--far  .hills__wave { animation: hillDrift 30s linear infinite; }
+.hills--mid  .hills__wave { animation: hillDrift 22s linear infinite; }
+.hills--near .hills__wave { animation: hillDrift 16s linear infinite; }
+
+/* 外層：上下起伏。單純的平移看起來像一張圖在滑動，
+   疊上緩慢的縱向擺盪才像水面在動。三層的週期與相位都錯開。 */
+.hills--far  { animation: hillBob 7.5s ease-in-out infinite; }
+.hills--mid  { animation: hillBob 5.8s ease-in-out infinite -1.9s; }
+.hills--near { animation: hillBob 4.6s ease-in-out infinite -3.2s; }
 
 .hills--far  path { fill: #EDE8F2; opacity: .5; }
 .hills--mid  path { fill: #F2CDD1; opacity: .85; }
 .hills--near path { fill: #F0DCB6; opacity: .9; }
 
-/* 兩份波形並排，整組往左推一個畫布寬就無縫接回原位 */
 @keyframes hillDrift {
   from { transform: translateX(0); }
   to   { transform: translateX(-1200px); }
+}
+
+@keyframes hillBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-16px); }
 }
 
 /* ==========================================================================
