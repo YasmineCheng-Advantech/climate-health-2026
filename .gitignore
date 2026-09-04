@@ -1,0 +1,10 @@
+# 打包產生的單檔預覽，不需要進版控（隨時可用 tools/build-single.py 重產）
+preview.html
+
+# 作業系統雜檔
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 發布預覽用的產生物
+artifact-preview.html

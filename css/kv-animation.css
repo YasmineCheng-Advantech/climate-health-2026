@@ -1,0 +1,292 @@
+/* ==========================================================================
+   主視覺動畫層
+   --------------------------------------------------------------------------
+   底圖是一張 JPG，這一層用絕對定位疊在上面，座標以百分比對齊圖中的元素，
+   所以圖片縮放時特效會跟著跑，不需要另外切圖。
+
+   要整個拿掉：移除 index.html 裡這支 CSS 的 <link> 即可，其餘不受影響。
+   之後若改用 Lottie 或 SVG 動畫重製主視覺，也是替換這一層。
+
+   全部只動 transform 與 opacity，跑在合成器執行緒上，不影響捲動流暢度。
+   ========================================================================== */
+
+.kv-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;   /* 不擋住底下的滑鼠事件 */
+  overflow: hidden;
+}
+
+/* 捲離畫面時由 animations.js 加上，暫停所有動畫省電 */
+.kv-fx.is-paused * { animation-play-state: paused !important; }
+
+/* --------------------------------------------------------------------------
+   1. 心跳光暈
+   節奏做成 lub-dub 雙拍，不是均勻的呼吸，才像心跳。
+   -------------------------------------------------------------------------- */
+.kv-fx__glow {
+  position: absolute;
+  left: 25%; top: 42%;          /* 對齊圖中心臟的中心 */
+  width: 27%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+              rgba(224, 69, 63, .30) 0%,
+              rgba(224, 69, 63, .12) 45%,
+              transparent 70%);
+  animation: kvHeartbeat 2.6s ease-in-out infinite;
+}
+
+@keyframes kvHeartbeat {
+  0%   { opacity: .18; transform: translate(-50%, -50%) scale(1); }
+  7%   { opacity: .70; transform: translate(-50%, -50%) scale(1.09); }  /* lub */
+  15%  { opacity: .28; transform: translate(-50%, -50%) scale(1.01); }
+  22%  { opacity: .52; transform: translate(-50%, -50%) scale(1.05); }  /* dub */
+  36%  { opacity: .18; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: .18; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   2. 擴散波紋
+   三圈錯開放送，像脈搏往外傳。
+   -------------------------------------------------------------------------- */
+.kv-fx__ring {
+  position: absolute;
+  left: 25%; top: 42%;
+  width: 24%; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 39, 46, .26);
+  opacity: 0;
+  animation: kvRipple 5.4s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+.kv-fx__ring--2 { animation-delay: 1.8s; }
+.kv-fx__ring--3 { animation-delay: 3.6s; }
+
+/* 擴散範圍刻意收在心臟周圍。放得太大，弧線會壓到右側標題區，
+   在淺色底上變成一條很明顯的細線，看起來像瑕疵而不是效果。 */
+@keyframes kvRipple {
+  0%   { transform: translate(-50%, -50%) scale(.55); opacity: 0; }
+  12%  { opacity: .5; }
+  55%  { opacity: .28; }
+  100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+}
+
+/* ==========================================================================
+   向量層
+   viewBox 是底圖的原始尺寸 1121×635，所以 path 的座標就是圖上的像素位置。
+   preserveAspectRatio 用預設的 meet，跟 <img> 的縮放方式一致，怎麼縮都對得上。
+   ========================================================================== */
+.kv-fx__vec {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   2b. 心電圖
+   底圖在兩行標題之間本來就有一條紅線，這裡不重畫整條線，
+   而是讓一段發亮的波形沿著它跑過去，看起來像訊號一直在傳。
+
+   pathLength="1000" 把路徑長度正規化，dasharray 就不必去算實際長度。
+   -------------------------------------------------------------------------- */
+.kv-ecg {
+  fill: none;
+  stroke: #E0453F;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 120 1000;
+  filter: drop-shadow(0 0 4px rgba(224, 69, 63, .75));
+  animation: kvEcgRun 3s linear infinite;
+}
+
+@keyframes kvEcgRun {
+  from { stroke-dashoffset: 120; }
+  to   { stroke-dashoffset: -1000; }
+}
+
+/* --------------------------------------------------------------------------
+   2c. 緞帶光流
+   沿著底圖那兩條紅色緞帶的中心線，讓一段模糊的白色光帶流過去，
+   緞帶就有了流動與延伸的感覺。stroke 比緞帶本身窄，才不會溢出邊緣。
+   -------------------------------------------------------------------------- */
+.kv-ribbon {
+  fill: none;
+  stroke: rgba(255, 255, 255, .8);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-dasharray: 110 1000;
+  filter: blur(5px);
+  animation: kvRibbonFlow 6.5s linear infinite;
+}
+.kv-ribbon--2 {
+  stroke-width: 17;
+  animation-duration: 8s;
+  animation-delay: -2.5s;   /* 兩條錯開，不要同步流動 */
+}
+
+@keyframes kvRibbonFlow {
+  from { stroke-dashoffset: 95; }
+  to   { stroke-dashoffset: -1000; }
+}
+
+/* ==========================================================================
+   3. 心形內的氣候元素
+   ========================================================================== */
+
+/* 3a. 雷雨的閃電
+   對齊心形左上角那道黃色閃電，用光暈閃兩下模擬打雷，不是規律的呼吸。 */
+.kv-fx__lightning {
+  position: absolute;
+  left: 18.5%; top: 34.5%;
+  width: 7%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+              rgba(255, 241, 168, .95) 0%,
+              rgba(255, 208, 74, .5) 38%,
+              transparent 70%);
+  opacity: 0;
+  animation: kvFlash 6.5s linear infinite;
+}
+
+@keyframes kvFlash {
+  0%, 84%, 100% { opacity: 0; }
+  85%   { opacity: .9; }
+  86.5% { opacity: .12; }
+  88%   { opacity: .75; }
+  91%   { opacity: 0; }
+}
+
+/* 3b. 雨滴
+   從雲底下落，各自不同的起始時間，看起來才不像整排一起掉。
+   位移用 vw，圖片縮放時雨滴的行程會跟著等比縮短。 */
+.kv-fx__rain span {
+  position: absolute;
+  left: var(--x); top: 31.5%;
+  width: 1.6px;
+  height: clamp(4px, .5vw, 8px);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .9));
+  opacity: 0;
+  animation: kvRain 1.9s linear var(--d, 0s) infinite;
+}
+
+@keyframes kvRain {
+  0%   { transform: translateY(0) scaleY(.5); opacity: 0; }
+  16%  { opacity: .85; }
+  78%  { opacity: .55; }
+  100% { transform: translateY(4.6vw) scaleY(1); opacity: 0; }
+}
+
+/* 3c. 漩渦
+   在心形右上角那個藍色漩渦上疊一圈旋轉的光帶。
+   mask 把中心和外緣挖掉，只留下環狀的部分，才不會蓋住插圖的細節。 */
+.kv-fx__swirl {
+  position: absolute;
+  left: 29.5%; top: 34.5%;
+  width: 11.5%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+              rgba(255, 255, 255, 0) 0deg,
+              rgba(255, 255, 255, .62) 50deg,
+              rgba(255, 255, 255, 0) 130deg,
+              rgba(255, 255, 255, .38) 215deg,
+              rgba(255, 255, 255, 0) 310deg);
+  -webkit-mask: radial-gradient(circle, transparent 20%, #000 42%, #000 86%, transparent 100%);
+          mask: radial-gradient(circle, transparent 20%, #000 42%, #000 86%, transparent 100%);
+  animation: kvSwirl 6s linear infinite;
+}
+
+@keyframes kvSwirl {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   3d. 隨機加號
+   元素由 animations.js 動態生成，位置、大小、顏色、時間都是隨機的，
+   所以不會出現固定的節奏或路線。動畫播完就把元素移除，不會愈積愈多。
+   -------------------------------------------------------------------------- */
+.kv-cross {
+  position: absolute;
+  width: var(--s, 12px);
+  aspect-ratio: 1;
+  opacity: 0;
+  animation: kvCrossPop var(--dur, 3s) ease-in-out both;
+}
+.kv-cross::before,
+.kv-cross::after {
+  content: "";
+  position: absolute; inset: 0; margin: auto;
+  border-radius: 2px;
+  background: var(--c, rgba(224, 69, 63, .5));
+}
+.kv-cross::before { width: 100%; height: 32%; }
+.kv-cross::after  { width: 32%;  height: 100%; }
+
+@keyframes kvCrossPop {
+  0%   { opacity: 0;   transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(.35); }
+  24%  { opacity: 1;   transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1); }
+  68%  { opacity: .85; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1) translateY(-5px); }
+  100% { opacity: 0;   transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(.9) translateY(-13px); }
+}
+
+/* --------------------------------------------------------------------------
+   4. 底部流動波浪
+   兩層不同速度與方向，疊在圖片原有的波浪上製造流動感。
+   SVG 寬度是可視範圍的兩倍，位移 50% 剛好接回同一個波峰，所以看不出接縫。
+   -------------------------------------------------------------------------- */
+.kv-fx__waves {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 30%;
+}
+.kv-fx__waves svg {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 200%; height: 100%;
+  display: block;
+}
+.kv-fx__wave--a {
+  fill: rgba(242, 201, 206, .5);
+  animation: kvWave 20s linear infinite;
+}
+.kv-fx__wave--b {
+  fill: rgba(240, 217, 174, .42);
+  animation: kvWave 30s linear infinite reverse;
+}
+
+@keyframes kvWave {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* --------------------------------------------------------------------------
+   5. 載入淡入
+   只動 opacity —— 動 transform 會蓋掉 animations.js 設在圖片上的視差。
+   -------------------------------------------------------------------------- */
+.hero { animation: kvFadeIn .9s ease both; }
+
+@keyframes kvFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   手機版：圖片變小，特效等比縮小後會顯得雜亂，只保留波浪與心跳
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .kv-fx__ring    { display: none; }
+  .kv-fx__crosses { display: none; }
+  .kv-fx__rain    { display: none; }   /* 圖縮小後雨滴只剩幾個像素，看起來像雜訊 */
+  .kv-ecg         { display: none; }   /* 標題區被漸層遮住，心電圖跑在遮罩底下沒意義 */
+  .kv-fx__glow    { animation-duration: 3.2s; }
+  .kv-ribbon      { stroke-width: 20; }
+}
+
+/* --------------------------------------------------------------------------
+   使用者若在系統關閉動態效果，整層直接不顯示
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .kv-fx { display: none; }
+  .hero  { animation: none; }
+}
