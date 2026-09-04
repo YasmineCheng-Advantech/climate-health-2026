@@ -27,11 +27,10 @@
      depth 越大代表離觀看者越近，移動幅度也越大。
      ------------------------------------------------------------- */
   var layers = [
-    { el: stage.querySelector('.hero__sky'),          depth: 0.25 },
-    { el: stage.querySelector('.hero__ribbon-back'),  depth: 0.75 },
-    { el: stage.querySelector('.hero__heart'),        depth: 1.30 },
-    { el: stage.querySelector('.hero__ribbon-front'), depth: 1.85 },
-    { el: stage.querySelector('.hero__content'),      depth: 0.55 }
+    { el: stage.querySelector('.hero__sky'),     depth: 0.25 },
+    { el: stage.querySelector('.hero__art'),     depth: 1.40 },
+    { el: stage.querySelector('.hero__fx'),      depth: 1.40 },   // 動態層必須跟插畫同步，否則雨會離開雲
+    { el: stage.querySelector('.hero__content'), depth: 0.55 }
   ].filter(function (l) { return l.el; });
 
   // 所有效果共用一份狀態，最後由 render 合成一次 transform，

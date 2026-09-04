@@ -1,11 +1,16 @@
 /* ==========================================================================
    主視覺
    --------------------------------------------------------------------------
-   不是一張圖加疊層動畫，而是每個元素各自成層的向量插畫：
-   天空 → 三層山丘 → 緞帶後段 → 心臟 → 緞帶前段 → 加號 → 文字
+   圖層由後到前：
+     向量天空 + 三層山丘 → 原始插畫 → 局部動態 → 隨機加號 → 文字與 logo
 
-   所有 SVG 圖層共用 viewBox「0 0 1200 680」並疊在同一個舞台上，
-   座標直接對得起來，不必換算。要調某個元素的位置，改它的 path 就好。
+   插畫沿用原設計師的稿子。海浪漩渦的層層捲曲、緞帶的摺疊明暗、
+   動脈末端的斜切橢圓，這些重畫還原不了，所以保留原圖；
+   但用 multiply 去掉白底、用橢圓遮罩裁掉右半的標題區，
+   讓它變成浮在向量背景上的一個獨立圖層，而不是鋪滿版面的底圖。
+
+   分層之後，插畫可以自己心跳、自己視差，山丘在後面各自流動，
+   雨、閃電、漩渦則由上面的動態層補上。
 
    動畫全部只動 transform 與 opacity，跑在合成器執行緒上。
    ========================================================================== */
@@ -15,14 +20,15 @@
   background: linear-gradient(180deg, #FCEDEB 0%, #FFFBF7 100%);
 }
 
-/* 舞台：所有圖層的定位基準。用 aspect-ratio 撐開高度，
-   圖層才能用 inset:0 疊上來而不需要固定像素高度。 */
+/* 舞台：所有圖層的定位基準。
+   isolation 讓插畫的 multiply 只跟舞台內的圖層混合，不會影響外面。 */
 .hero__stage {
   position: relative;
   width: 100%;
   aspect-ratio: 1200 / 680;
   min-height: 420px;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .hero__layer {
@@ -35,7 +41,6 @@
 /* ==========================================================================
    天空與山丘
    ========================================================================== */
-.hills path { transform-box: fill-box; }
 .hills--far  g { animation: hillDrift 46s linear infinite; }
 .hills--mid  g { animation: hillDrift 34s linear infinite; }
 .hills--near g { animation: hillDrift 26s linear infinite; }
@@ -51,114 +56,78 @@
 }
 
 /* ==========================================================================
-   緞帶
-   body 是本體，用漸層描邊；sheen 是沿著同一條路徑流過去的光帶。
+   插畫層
    ========================================================================== */
-.ribbon__body {
-  fill: none;
-  stroke: url(#ribbonGrad);
-  stroke-width: 30;
-  stroke-linecap: round;
-}
-.ribbon--front .ribbon__body { stroke-width: 33; }
-
-.ribbon__sheen {
-  fill: none;
-  stroke: rgba(255, 255, 255, .75);
-  stroke-width: 13;
-  stroke-linecap: round;
-  stroke-dasharray: 120 1000;
-  filter: blur(4px);
-  animation: ribbonSheen 6.5s linear infinite;
-}
-.ribbon--front .ribbon__sheen { animation-duration: 8s; animation-delay: -2.5s; }
-
-@keyframes ribbonSheen {
-  from { stroke-dashoffset: 120; }
-  to   { stroke-dashoffset: -1000; }
+.hero__art {
+  /* 原圖的背景是很淺的粉白，multiply 之後那塊會變透明，
+     露出底下的向量天空，插畫看起來就不再是一張矩形貼圖。
+     這一層的 transform 留給 JS 做視差 —— 心跳放在裡面的 img 上，
+     兩個都寫在這裡的話，animation 會蓋掉 JS 設的 inline transform。 */
+  mix-blend-mode: multiply;
 }
 
-/* 整條緞帶極輕微地擺動，像被風帶著 */
-.ribbon--back  { animation: ribbonSway 9s ease-in-out infinite; }
-.ribbon--front { animation: ribbonSway 11s ease-in-out infinite reverse; }
-
-@keyframes ribbonSway {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  50%      { transform: translate(0, -6px) rotate(.35deg); }
-}
-.ribbon { transform-origin: 300px 340px; }
-
-/* ==========================================================================
-   心臟
-   整組做心跳縮放，內部元素再各自有自己的動態。
-   ========================================================================== */
-.heart {
-  transform-origin: 300px 330px;
-  animation: heartbeat 2.6s ease-in-out infinite;
+.hero__art img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  transform-origin: 23% 44%;          /* 心臟的中心，心跳從這裡發生 */
+  animation: artBeat 2.6s ease-in-out infinite;
+  /* 兩道遮罩取交集：
+     ・往右在 40%→51% 之間淡出，把原圖的標題與 logo 裁掉（那邊改用 HTML 文字）
+       心臟最右緣在 39.4%，剛好落在全不透明的範圍內。
+     ・往下在 82%→97% 之間淡出，讓原圖底部的波浪交棒給向量山丘。 */
+  -webkit-mask-image:
+    linear-gradient(to right, #000 40%, transparent 51%),
+    linear-gradient(to bottom, #000 82%, transparent 97%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(to right, #000 40%, transparent 51%),
+    linear-gradient(to bottom, #000 82%, transparent 97%);
+          mask-composite: intersect;
 }
 
 /* lub-dub 雙拍，不是均勻的呼吸 */
-@keyframes heartbeat {
+@keyframes artBeat {
   0%   { transform: scale(1); }
-  7%   { transform: scale(1.045); }
-  15%  { transform: scale(1.005); }
-  22%  { transform: scale(1.028); }
+  7%   { transform: scale(1.022); }
+  15%  { transform: scale(1.003); }
+  22%  { transform: scale(1.014); }
   36%  { transform: scale(1); }
   100% { transform: scale(1); }
 }
 
-/* 心形內的水波跟背景山丘都是粉色，沒有這層白邊和陰影，
-   心形的輪廓會整個糊進背景裡。 */
-.heart__body { filter: drop-shadow(0 14px 30px rgba(158, 27, 42, .20)); }
+/* ==========================================================================
+   局部動態：疊在插畫上，座標對齊原圖裡各元素的位置
+   ========================================================================== */
 
-.heart__shape { fill: #DCEBF0; }
-
-.heart__outline {
-  fill: none;
-  stroke: #FFFFFF;
-  stroke-width: 7;
+/* 雨：斜線，各自不同的落下時間與速度 */
+.fx-drop {
+  opacity: 0;
+  animation: fxRain 1.9s linear infinite;
 }
+.fx-drop--1 { animation-delay: 0s;     animation-duration: 1.9s; }
+.fx-drop--2 { animation-delay: -.7s;   animation-duration: 2.1s; }
+.fx-drop--3 { animation-delay: -1.2s;  animation-duration: 1.7s; }
+.fx-drop--4 { animation-delay: -.3s;   animation-duration: 2s; }
+.fx-drop--5 { animation-delay: -1.5s;  animation-duration: 1.8s; }
+.fx-drop--6 { animation-delay: -.95s;  animation-duration: 2.2s; }
+.fx-drop--7 { animation-delay: -1.75s; animation-duration: 1.95s; }
+.fx-drop--8 { animation-delay: -.5s;   animation-duration: 2.05s; }
 
-/* 血管各自擺動，相位錯開才不會像整排一起晃 */
-.vessel { transform-box: fill-box; transform-origin: 50% 100%; }
-.vessel--1 { animation: vesselSway 5.2s ease-in-out infinite; }
-.vessel--2 { animation: vesselSway 6.1s ease-in-out infinite -1.4s; }
-.vessel--3 { animation: vesselSway 5.6s ease-in-out infinite -2.8s; }
-.vessel--4 { animation: vesselSway 6.6s ease-in-out infinite -0.7s; }
-
-@keyframes vesselSway {
-  0%, 100% { transform: rotate(-1.2deg); }
-  50%      { transform: rotate(1.4deg); }
-}
-
-/* 心形內的水波，三層不同速度左右晃 */
-.inner-wave { transform-box: fill-box; }
-.inner-wave--1 { animation: innerWave 7s ease-in-out infinite; }
-.inner-wave--2 { animation: innerWave 9s ease-in-out infinite reverse; }
-.inner-wave--3 { animation: innerWave 11s ease-in-out infinite -3s; }
-
-@keyframes innerWave {
-  0%, 100% { transform: translateX(-10px); }
-  50%      { transform: translateX(10px); }
-}
-
-/* 雲緩慢漂移 */
-.cloud { animation: cloudDrift 14s ease-in-out infinite; }
-
-@keyframes cloudDrift {
-  0%, 100% { transform: translateX(-8px); }
-  50%      { transform: translateX(12px); }
+@keyframes fxRain {
+  0%   { transform: translate(0, -10px); opacity: 0; }
+  18%  { opacity: .9; }
+  78%  { opacity: .55; }
+  100% { transform: translate(-14px, 52px); opacity: 0; }
 }
 
 /* 閃電：不規則地閃兩下，中間長時間安靜 */
-.bolt {
-  transform-box: fill-box;
-  transform-origin: center;
+.fx-bolt {
   opacity: 0;
-  animation: boltFlash 6.5s linear infinite;
+  animation: fxBolt 6.5s linear infinite;
 }
 
-@keyframes boltFlash {
+@keyframes fxBolt {
   0%, 78%, 100% { opacity: 0; }
   79%   { opacity: 1; }
   82%   { opacity: .2; }
@@ -166,50 +135,37 @@
   89%   { opacity: 0; }
 }
 
-/* 雨滴：各自不同的落下時間 */
-.drop {
-  transform-box: fill-box;
-  opacity: 0;
-  animation: rainFall 1.9s linear infinite;
+/* 主動脈弓的延伸段 */
+.fx-ribbon__body {
+  fill: none;
+  stroke: url(#ribbonExt);
+  stroke-width: 33;
+  stroke-linecap: round;
 }
-.drop--1 { animation-delay: 0s; }
-.drop--2 { animation-delay: -.7s; }
-.drop--3 { animation-delay: -1.2s; }
-.drop--4 { animation-delay: -.3s; }
-.drop--5 { animation-delay: -1.5s; }
-.drop--6 { animation-delay: -.95s; }
-.drop--7 { animation-delay: -1.75s; }
-.drop--8 { animation-delay: -.5s; }
-
-@keyframes rainFall {
-  0%   { transform: translateY(-14px) scaleY(.6); opacity: 0; }
-  18%  { opacity: .9; }
-  80%  { opacity: .5; }
-  100% { transform: translateY(74px) scaleY(1); opacity: 0; }
+.fx-ribbon__sheen {
+  fill: none;
+  stroke: rgba(255, 255, 255, .7);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 110 1000;
+  filter: blur(4px);
+  animation: ribbonSheen 6.5s linear infinite;
 }
 
-/* 漩渦：整組繞著自己的中心轉 */
-.swirl {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: swirlSpin 9s linear infinite;
+@keyframes ribbonSheen {
+  from { stroke-dashoffset: 110; }
+  to   { stroke-dashoffset: -1000; }
 }
 
-@keyframes swirlSpin {
+/* 漩渦：光帶繞著原圖那個海浪漩渦的中心轉 */
+.fx-swirl {
+  transform-origin: 349px 246px;
+  animation: fxSwirl 9s linear infinite;
+}
+
+@keyframes fxSwirl {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
-}
-
-/* 盾牌：在心跳之外再輕輕浮動，讓它讀起來是獨立的一層 */
-.shield {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: shieldFloat 4.5s ease-in-out infinite;
-}
-
-@keyframes shieldFloat {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50%      { transform: translateY(-5px) scale(1.015); }
 }
 
 /* ==========================================================================
@@ -247,18 +203,17 @@
 
 /* ==========================================================================
    文字內容
-   放在右半邊，跟插畫並排，位置用百分比對齊 SVG 的座標系。
+   放在右半邊，跟插畫並排，位置用百分比對齊舞台的座標系。
    ========================================================================== */
 .hero__content {
   position: absolute;
-  left: 44%; right: 3%;
-  top: 17%;
+  left: 46%; right: 3%;
+  top: 19.5%;   /* 讓 logo 膠囊剛好蓋住原圖 logo 淡出後可能留下的一點痕跡 */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
-/* 主辦單位 */
 /* logo 是白底的裁切圖。與其想辦法讓白底消失，不如把它做成
    一張刻意的白色膠囊，讀起來是設計而不是去背沒去乾淨。 */
 .hero__orgs {
@@ -267,7 +222,7 @@
   gap: clamp(12px, 1.9vw, 30px);
   margin-bottom: clamp(12px, 2vw, 26px);
   padding: clamp(6px, .8vw, 12px) clamp(12px, 1.6vw, 24px);
-  background: rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .96);
   border-radius: 999px;
   box-shadow: 0 6px 22px rgba(158, 27, 42, .09);
   -webkit-backdrop-filter: blur(6px);
@@ -290,7 +245,6 @@
   letter-spacing: .04em;
   white-space: nowrap;
 }
-/* logo 是白底的裁切圖，multiply 讓白色融進背景，只留下墨色 */
 .org img {
   height: clamp(20px, 2.6vw, 40px);
   width: auto;
@@ -299,7 +253,7 @@
 
 /* 活動全名 */
 .hero__eyebrow {
-  font-size: clamp(13px, 1.55vw, 25px);
+  font-size: clamp(13px, 1.5vw, 24px);
   font-weight: 700;
   color: var(--red);
   letter-spacing: .02em;
@@ -323,7 +277,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(2px, .5vw, 8px);
-  font-size: clamp(30px, 4.6vw, 74px);
+  font-size: clamp(30px, 4.5vw, 72px);
   font-weight: 900;
   line-height: 1.18;
   letter-spacing: .02em;
@@ -399,7 +353,7 @@
 
 /* ==========================================================================
    RWD
-   窄螢幕改成上下排：插畫在上、文字在下，兩邊都不會擠在一起。
+   窄螢幕改成上下排：插畫在上、文字在下。
    ========================================================================== */
 @media (max-width: 900px) {
   .hero__stage {
@@ -407,18 +361,13 @@
     min-height: 0;
     padding-bottom: clamp(20px, 4vw, 40px);
   }
-  .hero__layer {
+  /* 只有天空那層佔位撐開高度，其餘圖層疊回它上面 */
+  .hero__sky {
     position: relative;
     height: auto;
     aspect-ratio: 1200 / 680;
   }
-  /* 只有天空那層佔位撐開高度，其餘圖層疊回它上面 */
-  .hero__sky { position: relative; }
-  .hero__ribbon-back,
-  .hero__heart,
-  .hero__ribbon-front {
-    position: absolute; inset: 0 0 auto 0;
-  }
+  .hero__art, .hero__fx { position: absolute; inset: 0 0 auto 0; height: auto; aspect-ratio: 1200 / 680; }
   .hero__crosses { display: none; }
 
   .hero__content {
@@ -439,8 +388,7 @@
     margin-top: 20px; padding: 22px;
     flex-direction: column; align-items: stretch; gap: 20px;
   }
-  /* flex item 預設 min-width:auto，長字串會把整條撐寬、
-     連帶讓 stretch 的按鈕算出超過容器的寬度 */
+  /* flex item 預設 min-width:auto，長字串會把整條撐寬 */
   .hero__meta, .hero__cta { min-width: 0; width: 100%; }
   .hero__meta { flex-direction: column; gap: 14px; }
   .hero__meta li { min-width: 0; }
@@ -454,8 +402,8 @@
 }
 
 @media (max-width: 560px) {
-  /* 圖縮到這個尺寸時，雨滴和心電圖只剩幾個像素，看起來像雜訊 */
-  .rain { display: none; }
+  /* 圖縮到這個尺寸時，雨和心電圖只剩幾個像素，看起來像雜訊 */
+  .fx-rain { display: none; }
   .hero__ecg { display: none; }
 }
 
@@ -463,12 +411,10 @@
    使用者若在系統關閉動態效果，插畫維持靜止但完整呈現
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .hills g, .ribbon, .ribbon__sheen, .heart, .vessel, .inner-wave,
-  .cloud, .bolt, .drop, .swirl, .shield, .ecg__pulse,
-  .org, .hero__eyebrow, .hero__line, .hero__ecg {
+  .hills g, .hero__art img, .fx-drop, .fx-bolt, .fx-swirl, .fx-ribbon__sheen,
+  .ecg__pulse, .org, .hero__eyebrow, .hero__line, .hero__ecg {
     animation: none !important;
   }
   .org, .hero__eyebrow, .hero__line, .hero__ecg { opacity: 1; }
-  .bolt, .drop { opacity: .9; }
   .hero__crosses { display: none; }
 }

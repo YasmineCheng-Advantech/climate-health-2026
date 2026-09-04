@@ -81,10 +81,14 @@
 <main id="main">
 
   <!-- ============ 主視覺 ============
-       原本是一張 KV 圖片疊動畫，現在改成各元素獨立的向量圖層：
-       天空、三層山丘、兩段緞帶、心臟（血管／心形／氣候場景／盾牌）、
-       標題、logo 各自成層，才有真正的前後關係與獨立動態。
-       所有圖層共用 viewBox 0 0 1200 680，對位不必換算。
+       圖層由後到前：向量天空與三層山丘 → 原始插畫 → 局部動態 → 加號 → 文字。
+
+       插畫維持原設計師的稿子（那個海浪漩渦與緞帶的立體感，重畫還原不了），
+       但用 multiply 去掉白底、用橢圓遮罩裁掉右半的標題區，
+       讓它成為浮在向量背景上的獨立圖層，而不是一張鋪滿的底圖。
+
+       這樣插畫可以自己心跳、自己視差，背景山丘則各自流動。
+       SVG 圖層共用 viewBox 0 0 1200 680，座標直接對得起來。
   -->
   <section class="hero" id="top">
     <div class="hero__stage">
@@ -115,131 +119,65 @@
         </g>
       </svg>
 
-      <!-- 緞帶後段：從心臟左側繞上去，往右上穿到標題後方 -->
-      <svg class="hero__layer hero__ribbon-back" viewBox="0 0 1200 680" aria-hidden="true">
+      <!-- 插畫層：原始 KV 的心臟插畫。
+           mix-blend-mode: multiply 讓原圖的淺色背景變透明，露出底下的向量天空；
+           橢圓遮罩把右半的標題區裁掉（那邊改用 HTML 文字），
+           所以留下來的就是插畫本身，浮在向量背景上而不是一個矩形貼圖。 -->
+      <div class="hero__layer hero__art">
+        <img src="assets/kv.jpg" alt="" width="1121" height="635" fetchpriority="high">
+      </div>
+
+      <!-- 疊在插畫上的局部動態，座標對齊原圖裡各元素的位置 -->
+      <svg class="hero__layer hero__fx" viewBox="0 0 1200 680" aria-hidden="true">
         <defs>
-          <linearGradient id="ribbonGrad" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0%"   stop-color="#9E1B2A"/>
-            <stop offset="45%"  stop-color="#C9272E"/>
-            <stop offset="100%" stop-color="#E0453F"/>
-          </linearGradient>
-          <linearGradient id="ribbonFade" x1="0" y1="0" x2="1" y2="0">
+          <radialGradient id="boltGlow">
+            <stop offset="0%"   stop-color="#FFF3B0" stop-opacity=".95"/>
+            <stop offset="45%"  stop-color="#FFD24A" stop-opacity=".45"/>
+            <stop offset="100%" stop-color="#FFD24A" stop-opacity="0"/>
+          </radialGradient>
+          <mask id="swirlRing">
+            <circle cx="349" cy="246" r="62" fill="#fff"/>
+            <circle cx="349" cy="246" r="22" fill="#000"/>
+          </mask>
+          <linearGradient id="ribbonExt" x1="0" y1="1" x2="1" y2="0">
             <stop offset="0%"   stop-color="#C9272E" stop-opacity="0"/>
-            <stop offset="30%"  stop-color="#D8353A" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#E0453F" stop-opacity="1"/>
-          </linearGradient>
-        </defs>
-        <g class="ribbon ribbon--back">
-          <path class="ribbon__body"
-                d="M150,340 C138,285 152,222 186,186 C214,156 250,146 290,150 C350,156 420,160 470,152 C520,144 560,128 600,105 C660,70 720,32 780,0"/>
-          <path class="ribbon__sheen" pathLength="1000"
-                d="M150,340 C138,285 152,222 186,186 C214,156 250,146 290,150 C350,156 420,160 470,152 C520,144 560,128 600,105 C660,70 720,32 780,0"/>
-        </g>
-      </svg>
-
-      <!-- 心臟：血管、心形、內部氣候場景、盾牌各自是一組 -->
-      <svg class="hero__layer hero__heart" viewBox="0 0 1200 680" aria-hidden="true">
-        <defs>
-          <clipPath id="heartClip">
-            <path d="M300,240 C300,198 262,166 216,166 C162,166 124,210 124,262 C124,344 206,422 300,506 C394,422 476,344 476,262 C476,210 438,166 384,166 C338,166 300,198 300,240 Z"/>
-          </clipPath>
-          <linearGradient id="vesselGrad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%"   stop-color="#B02028"/>
-            <stop offset="100%" stop-color="#D8474A"/>
-          </linearGradient>
-          <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%"   stop-color="#D33138"/>
-            <stop offset="100%" stop-color="#9E1B2A"/>
+            <stop offset="24%"  stop-color="#C63A3D" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#DE4B47" stop-opacity="1"/>
           </linearGradient>
         </defs>
 
-        <g class="heart">
-          <!-- 心臟上方的血管，各自輕微擺動 -->
-          <g class="vessels" stroke="url(#vesselGrad)" fill="none" stroke-linecap="round">
-            <path class="vessel vessel--1" d="M202,232 C194,180 190,130 198,90"  stroke-width="24"/>
-            <path class="vessel vessel--2" d="M244,228 C239,178 238,116 246,80"  stroke-width="20"/>
-            <path class="vessel vessel--3" d="M300,226 C302,176 306,112 316,78"  stroke-width="22"/>
-            <path class="vessel vessel--4" d="M354,232 C360,182 368,124 378,88"  stroke-width="18"/>
-          </g>
+        <!-- 主動脈弓的延伸：原圖在遮罩邊界淡出，這裡用向量接著畫出去，
+             起點用透明漸層淡入，看不出接縫。 -->
+        <g class="fx-ribbon">
+          <path class="fx-ribbon__body"
+                d="M528,129 C580,112 640,88 700,58 C750,33 800,8 850,-20"/>
+          <path class="fx-ribbon__sheen" pathLength="1000"
+                d="M528,129 C580,112 640,88 700,58 C750,33 800,8 850,-20"/>
+        </g>
 
-          <!-- 心形本體 -->
-          <g class="heart__body">
-            <path class="heart__shape"
-                  d="M300,240 C300,198 262,166 216,166 C162,166 124,210 124,262 C124,344 206,422 300,506 C394,422 476,344 476,262 C476,210 438,166 384,166 C338,166 300,198 300,240 Z"/>
+        <!-- 雨：斜的細線，長短與速度都不一樣 -->
+        <g class="fx-rain" stroke="#FFFFFF" stroke-linecap="round">
+          <line class="fx-drop fx-drop--1" x1="172" y1="238" x2="168" y2="252" stroke-width="2.4"/>
+          <line class="fx-drop fx-drop--2" x1="186" y1="238" x2="182" y2="250" stroke-width="2"/>
+          <line class="fx-drop fx-drop--3" x1="200" y1="238" x2="196" y2="254" stroke-width="2.6"/>
+          <line class="fx-drop fx-drop--4" x1="214" y1="238" x2="210" y2="250" stroke-width="2"/>
+          <line class="fx-drop fx-drop--5" x1="228" y1="238" x2="224" y2="253" stroke-width="2.4"/>
+          <line class="fx-drop fx-drop--6" x1="242" y1="238" x2="238" y2="249" stroke-width="1.8"/>
+          <line class="fx-drop fx-drop--7" x1="179" y1="238" x2="175" y2="251" stroke-width="2.2"/>
+          <line class="fx-drop fx-drop--8" x1="221" y1="238" x2="217" y2="252" stroke-width="2.2"/>
+        </g>
 
-            <!-- 心形內的氣候場景，超出心形的部分由 clipPath 裁掉 -->
-            <g clip-path="url(#heartClip)">
-              <rect x="100" y="140" width="420" height="400" fill="#DCEBF0"/>
+        <!-- 閃電：在原圖那道閃電的位置補一層光暈，讓它像在放電 -->
+        <circle class="fx-bolt" cx="206" cy="248" r="34" fill="url(#boltGlow)"/>
 
-              <!-- 左半：雷雨的天空 ／ 右半：漩渦的天空 -->
-              <path d="M100,140 L258,140 L338,400 L100,400 Z" fill="#C3DCE5"/>
-              <path d="M258,140 L520,140 L520,400 L338,400 Z" fill="#93BFD4"/>
-
-              <!-- 下半三層水波 -->
-              <path class="inner-wave inner-wave--1"
-                    d="M90,362 C150,342 214,370 276,378 C340,386 402,362 510,354 L510,530 L90,530 Z" fill="#EFB4BF"/>
-              <path class="inner-wave inner-wave--2"
-                    d="M90,404 C162,386 236,410 308,416 C380,422 442,402 510,396 L510,530 L90,530 Z" fill="#8FBCD2"/>
-              <path class="inner-wave inner-wave--3"
-                    d="M90,446 C176,430 262,452 344,456 C414,460 466,448 510,442 L510,530 L90,530 Z" fill="#F9D2D9"/>
-
-              <!-- 雲，緩慢左右漂移。位置往內縮，免得被心形左緣裁掉 -->
-              <g class="cloud">
-                <path d="M196,228 C185,228 176,219 176,208 C176,196 187,187 199,189 C204,172 220,160 238,160 C259,160 277,176 279,196 C290,197 299,206 299,217 C299,223 294,228 288,228 Z" fill="#FFFFFF"/>
-              </g>
-
-              <!-- 閃電 -->
-              <path class="bolt" d="M232,226 L214,264 L230,264 L218,300 L250,258 L233,258 L243,226 Z" fill="#F7CB4A"/>
-
-              <!-- 雨滴 -->
-              <g class="rain" fill="#FFFFFF">
-                <ellipse class="drop drop--1" cx="192" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--2" cx="209" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--3" cx="226" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--4" cx="243" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--5" cx="260" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--6" cx="277" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--7" cx="200" cy="244" rx="3" ry="8.5"/>
-                <ellipse class="drop drop--8" cx="252" cy="244" rx="3" ry="8.5"/>
-              </g>
-
-              <!-- 漩渦：三圈弧線一起轉。用淺色才浮得出藍底 -->
-              <g class="swirl" fill="none" stroke-linecap="round">
-                <path d="M432,222 C434,266 398,296 356,292 C312,288 292,258 298,226"
-                      stroke="#CFE4EE" stroke-width="17"/>
-                <path d="M400,214 C418,234 414,264 388,272 C362,280 340,262 343,240"
-                      stroke="#E6F2F7" stroke-width="13"/>
-                <path d="M372,236 C383,243 382,258 369,261"
-                      stroke="#FFFFFF" stroke-width="9"/>
-              </g>
-            </g>
-
-            <!-- 輪廓畫在最上層，才不會被裡面的場景蓋掉 -->
-            <path class="heart__outline"
-                  d="M300,240 C300,198 262,166 216,166 C162,166 124,210 124,262 C124,344 206,422 300,506 C394,422 476,344 476,262 C476,210 438,166 384,166 C338,166 300,198 300,240 Z"/>
-          </g>
-
-          <!-- 盾牌 -->
-          <g class="shield">
-            <path d="M300,348 L352,370 L352,424 C352,460 330,486 300,500 C270,486 248,460 248,424 L248,370 Z"
-                  fill="url(#shieldGrad)"/>
-            <rect x="278" y="414" width="44" height="14" rx="4" fill="#fff"/>
-            <rect x="293" y="399" width="14" height="44" rx="4" fill="#fff"/>
-          </g>
+        <!-- 漩渦：一圈旋轉的光帶疊在原圖的海浪漩渦上 -->
+        <g class="fx-swirl" mask="url(#swirlRing)">
+          <circle cx="349" cy="246" r="62" fill="none" stroke="#FFFFFF" stroke-width="30"
+                  stroke-dasharray="70 320" stroke-linecap="round" opacity=".5"/>
+          <circle cx="349" cy="246" r="46" fill="none" stroke="#FFFFFF" stroke-width="20"
+                  stroke-dasharray="46 240" stroke-linecap="round" opacity=".38"/>
         </g>
       </svg>
-
-      <!-- 緞帶前段：繞過心臟前方往左下，壓在心臟之上 -->
-      <svg class="hero__layer hero__ribbon-front" viewBox="0 0 1200 680" aria-hidden="true">
-        <g class="ribbon ribbon--front">
-          <path class="ribbon__body"
-                d="M380,430 C372,468 336,498 296,514 C246,534 188,548 128,558 C82,566 40,572 0,580"/>
-          <path class="ribbon__sheen" pathLength="1000"
-                d="M380,430 C372,468 336,498 296,514 C246,534 188,548 128,558 C82,566 40,572 0,580"/>
-        </g>
-      </svg>
-
-      <!-- 隨機加號 -->
       <div class="hero__crosses" id="kvCrosses" aria-hidden="true"></div>
 
       <!-- 文字內容 -->
