@@ -20,15 +20,25 @@
   background: linear-gradient(180deg, #FCEDEB 0%, #FFFBF7 100%);
 }
 
-/* 舞台：所有圖層的定位基準。
+/* 舞台：背景層的定位基準。
+   高度綁視窗而不是綁寬高比 —— 用 aspect-ratio 的話，
+   1900px 寬的螢幕會算出 1080px 高，比整個視窗還高，
+   插畫被撐到巨大、底部波浪也被拉成又扁又鬆的形狀。
    isolation 讓插畫的 multiply 只跟舞台內的圖層混合，不會影響外面。 */
 .hero__stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 1200 / 680;
-  min-height: 420px;
+  height: clamp(460px, 74vh, 700px);
   overflow: hidden;
   isolation: isolate;
+}
+
+/* 內容框：跟其他區塊同寬，主視覺才不會在寬螢幕上自己散開 */
+.hero__frame {
+  position: relative;
+  width: min(100% - 40px, var(--maxw));
+  height: 100%;
+  margin-inline: auto;
 }
 
 .hero__layer {
@@ -36,6 +46,18 @@
   inset: 0;
   width: 100%; height: 100%;
   display: block;
+}
+
+/* 插畫與它的動態層以「高度」為準等比縮放，靠左對齊。
+   這樣插畫的大小只跟舞台高度有關，不會隨螢幕變寬而無限放大。 */
+.hero__art,
+.hero__fx {
+  /* 往左推一點，讓心臟對齊版面的左邊界 ——
+     原圖的左側本來就留了一段空白給緞帶延伸。 */
+  left: -7%; top: 0; right: auto;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1121 / 635;
 }
 
 /* ==========================================================================
@@ -72,17 +94,23 @@
   object-position: left center;
   transform-origin: 23% 44%;          /* 心臟的中心，心跳從這裡發生 */
   animation: artBeat 2.6s ease-in-out infinite;
-  /* 兩道遮罩取交集：
-     ・往右在 40%→51% 之間淡出，把原圖的標題與 logo 裁掉（那邊改用 HTML 文字）
-       心臟最右緣在 39.4%，剛好落在全不透明的範圍內。
-     ・往下在 82%→97% 之間淡出，讓原圖底部的波浪交棒給向量山丘。 */
+  /* 原圖的底色是淺粉不是純白，提亮一點讓 multiply 的結果更接近底下的 sky，
+     這一層的邊界才不會浮出來。插畫本身亮 2%，看不出差別。 */
+  filter: brightness(1.02);
+  /* 兩道遮罩取交集，四邊都要羽化。
+     原圖的背景是淺粉不是純白，multiply 之後跟外面的 sky 會有色差，
+     只遮右邊和下面的話，這一層的矩形輪廓就整個看得出來。
+
+     ・橫向：0→6% 淡入（左邊的緞帶自然消失在遠處），
+       39%→45% 淡出（心臟最右緣在 39.4%，logo 從 46% 開始，剛好切在中間）
+     ・縱向：0→4% 淡入，82%→97% 淡出（讓原圖底部的波浪交棒給向量山丘） */
   -webkit-mask-image:
-    linear-gradient(to right, #000 40%, transparent 51%),
-    linear-gradient(to bottom, #000 82%, transparent 97%);
+    linear-gradient(to right, transparent 0%, #000 6%, #000 39%, transparent 45%),
+    linear-gradient(to bottom, transparent 0%, #000 4%, #000 82%, transparent 97%);
   -webkit-mask-composite: source-in;
           mask-image:
-    linear-gradient(to right, #000 40%, transparent 51%),
-    linear-gradient(to bottom, #000 82%, transparent 97%);
+    linear-gradient(to right, transparent 0%, #000 6%, #000 39%, transparent 45%),
+    linear-gradient(to bottom, transparent 0%, #000 4%, #000 82%, transparent 97%);
           mask-composite: intersect;
 }
 
@@ -207,10 +235,11 @@
    ========================================================================== */
 .hero__content {
   position: absolute;
-  left: 46%; right: 3%;
-  top: 19.5%;   /* 讓 logo 膠囊剛好蓋住原圖 logo 淡出後可能留下的一點痕跡 */
+  left: 46%; right: 0;
+  top: 0; bottom: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;      /* 垂直置中，不用再去對齊原圖 logo 的位置 */
   align-items: flex-start;
 }
 
@@ -219,7 +248,7 @@
 .hero__orgs {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.9vw, 30px);
+  gap: clamp(10px, 1.4vw, 22px);
   margin-bottom: clamp(12px, 2vw, 26px);
   padding: clamp(6px, .8vw, 12px) clamp(12px, 1.6vw, 24px);
   background: rgba(255, 255, 255, .96);
@@ -246,14 +275,14 @@
   white-space: nowrap;
 }
 .org img {
-  height: clamp(20px, 2.6vw, 40px);
+  height: clamp(18px, 2vw, 32px);
   width: auto;
   mix-blend-mode: multiply;
 }
 
 /* 活動全名 */
 .hero__eyebrow {
-  font-size: clamp(13px, 1.5vw, 24px);
+  font-size: clamp(12px, 1.25vw, 20px);
   font-weight: 700;
   color: var(--red);
   letter-spacing: .02em;
@@ -277,7 +306,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(2px, .5vw, 8px);
-  font-size: clamp(30px, 4.5vw, 72px);
+  font-size: clamp(26px, 3.2vw, 52px);
   font-weight: 900;
   line-height: 1.18;
   letter-spacing: .02em;
@@ -356,31 +385,43 @@
    窄螢幕改成上下排：插畫在上、文字在下。
    ========================================================================== */
 @media (max-width: 900px) {
+  /* 直式排列：插畫在上、文字在下，高度交給內容決定 */
   .hero__stage {
-    aspect-ratio: auto;
-    min-height: 0;
-    padding-bottom: clamp(20px, 4vw, 40px);
-  }
-  /* 只有天空那層佔位撐開高度，其餘圖層疊回它上面 */
-  .hero__sky {
-    position: relative;
     height: auto;
-    aspect-ratio: 1200 / 680;
+    padding-bottom: clamp(18px, 4vw, 36px);
   }
-  .hero__art, .hero__fx { position: absolute; inset: 0 0 auto 0; height: auto; aspect-ratio: 1200 / 680; }
+  .hero__sky { position: absolute; inset: 0; height: 100%; }
+  .hero__frame { height: auto; }
+
+  .hero__art {
+    position: relative;
+    left: auto; top: auto;
+    width: min(100%, 520px);
+    height: auto;
+    margin-inline: auto;
+  }
+  /* 用 left/right + margin auto 置中，不要用 transform ——
+     那一格留給 JS 的視差，兩邊搶會互相蓋掉 */
+  .hero__fx {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    width: min(100%, 520px);
+    height: auto;
+    margin-inline: auto;
+  }
   .hero__crosses { display: none; }
 
   .hero__content {
     position: relative;
-    left: auto; right: auto; top: auto;
+    left: auto; right: auto; top: auto; bottom: auto;
     align-items: center;
     text-align: center;
-    padding: 0 20px;
-    margin-top: -3%;
+    padding: 0 4px;
+    margin-top: -4%;
   }
-  .hero__orgs { justify-content: center; flex-wrap: wrap; gap: 10px 18px; }
-  .hero__title { align-items: center; font-size: clamp(28px, 7.4vw, 46px); }
-  .hero__ecg { max-width: 320px; }
+  .hero__orgs { justify-content: center; flex-wrap: wrap; gap: 8px 16px; }
+  .hero__title { align-items: center; font-size: clamp(26px, 6.6vw, 42px); }
+  .hero__ecg { max-width: 300px; }
 }
 
 @media (max-width: 860px) {
