@@ -145,18 +145,16 @@
         <img src="assets/kv.jpg" alt="" width="1121" height="635" fetchpriority="high">
       </div>
 
+      <!-- 設計提供的去背素材，疊回插畫上對應的位置做動畫。
+           這一層跟 .hero__art 用同一組定位，百分比座標才對得上原圖。 -->
+      <div class="hero__layer hero__parts" aria-hidden="true">
+        <img class="part part--swirl" src="assets/fx-swirl.png" alt="" width="363" height="385">
+        <img class="part part--bolt" src="assets/fx-cloud-bolt.png" alt="" width="308" height="367">
+      </div>
+
       <!-- 疊在插畫上的局部動態，座標對齊原圖裡各元素的位置 -->
       <svg class="hero__layer hero__fx" viewBox="0 0 1200 680" aria-hidden="true">
         <defs>
-          <radialGradient id="boltGlow">
-            <stop offset="0%"   stop-color="#FFF3B0" stop-opacity=".95"/>
-            <stop offset="45%"  stop-color="#FFD24A" stop-opacity=".45"/>
-            <stop offset="100%" stop-color="#FFD24A" stop-opacity="0"/>
-          </radialGradient>
-          <mask id="swirlRing">
-            <circle cx="349" cy="246" r="62" fill="#fff"/>
-            <circle cx="349" cy="246" r="22" fill="#000"/>
-          </mask>
           <linearGradient id="ribbonExt" x1="0" y1="1" x2="1" y2="0">
             <stop offset="0%"   stop-color="#C9272E" stop-opacity="0"/>
             <stop offset="24%"  stop-color="#C63A3D" stop-opacity="1"/>
@@ -185,16 +183,6 @@
           <line class="fx-drop fx-drop--8" x1="221" y1="238" x2="217" y2="252" stroke-width="2.2"/>
         </g>
 
-        <!-- 閃電：在原圖那道閃電的位置補一層光暈，讓它像在放電 -->
-        <circle class="fx-bolt" cx="206" cy="248" r="34" fill="url(#boltGlow)"/>
-
-        <!-- 漩渦：一圈旋轉的光帶疊在原圖的海浪漩渦上 -->
-        <g class="fx-swirl" mask="url(#swirlRing)">
-          <circle cx="349" cy="246" r="62" fill="none" stroke="#FFFFFF" stroke-width="30"
-                  stroke-dasharray="70 320" stroke-linecap="round" opacity=".5"/>
-          <circle cx="349" cy="246" r="46" fill="none" stroke="#FFFFFF" stroke-width="20"
-                  stroke-dasharray="46 240" stroke-linecap="round" opacity=".38"/>
-        </g>
       </svg>
       <div class="hero__crosses" id="kvCrosses" aria-hidden="true"></div>
 
@@ -203,15 +191,19 @@
         <ul class="hero__orgs">
           <li class="org">
             <span class="org__label">主辦單位</span>
-            <img src="assets/org-foundation.png" alt="保誠公益基金" width="264" height="96" loading="eager">
+            <img src="assets/org-foundation.png" alt="保誠公益基金" width="549" height="154" loading="eager">
           </li>
           <li class="org">
             <span class="org__label">協辦單位</span>
-            <img src="assets/org-partners.png" alt="瀚亞投資、保誠人壽" width="310" height="104" loading="eager">
+            <img src="assets/org-partners.png" alt="瀚亞投資、保誠人壽" width="637" height="229" loading="eager">
+          </li>
+          <li class="org org--tall">
+            <span class="org__label">媒體協辦</span>
+            <img src="assets/org-businesstoday.png" alt="今周刊" width="283" height="251" loading="eager">
           </li>
           <li class="org">
             <span class="org__label">指導單位</span>
-            <img src="assets/org-ntnu.png" alt="國立臺灣師範大學" width="210" height="100" loading="eager">
+            <img src="assets/org-ntnu.png" alt="國立臺灣師範大學" width="399" height="191" loading="eager">
           </li>
         </ul>
 

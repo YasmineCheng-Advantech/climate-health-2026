@@ -51,6 +51,7 @@
 /* 插畫與它的動態層以「高度」為準等比縮放，靠左對齊。
    這樣插畫的大小只跟舞台高度有關，不會隨螢幕變寬而無限放大。 */
 .hero__art,
+.hero__parts,
 .hero__fx {
   /* 放大到舞台高度的 130%，心形才夠份量。
      top 跟著往上補 -8%：放大後心臟會往下長，不補的話底部會被
@@ -139,6 +140,51 @@
 }
 
 /* ==========================================================================
+   設計提供的去背素材
+   --------------------------------------------------------------------------
+   素材的顏色比原 KV 裡的淡，所以不是拿來「取代」原本的元素，
+   而是半透明地疊上去當流動層 —— 漩渦轉起來像水在捲，
+   雲和閃電那張整體閃爍時，因為雲極淡，看起來就是閃電在放電。
+   ========================================================================== */
+.part {
+  position: absolute;
+  height: auto;
+}
+
+/* 漩渦：對齊原圖右上那個海浪漩渦。
+   圓形遮罩是必要的 —— 沒有它，旋轉時素材的四個角會轉出心形外面。 */
+.part--swirl {
+  left: 23%; top: 24.5%;
+  width: 12.5%;
+  opacity: .55;
+  transform-origin: 50% 50%;
+  -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 76%);
+          mask-image: radial-gradient(circle, #000 58%, transparent 76%);
+  animation: partSwirl 11s linear infinite;
+}
+
+@keyframes partSwirl {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* 雲與閃電：對齊原圖左上的雷雨 */
+.part--bolt {
+  left: 12.3%; top: 25%;
+  width: 11%;
+  opacity: 0;
+  animation: partBolt 6.5s linear infinite;
+}
+
+@keyframes partBolt {
+  0%, 78%, 100% { opacity: 0; }
+  79%   { opacity: .9; }
+  82%   { opacity: .15; }
+  84%   { opacity: .95; }
+  89%   { opacity: 0; }
+}
+
+/* ==========================================================================
    局部動態：疊在插畫上，座標對齊原圖裡各元素的位置
    ========================================================================== */
 
@@ -163,20 +209,6 @@
   100% { transform: translate(-14px, 52px); opacity: 0; }
 }
 
-/* 閃電：不規則地閃兩下，中間長時間安靜 */
-.fx-bolt {
-  opacity: 0;
-  animation: fxBolt 6.5s linear infinite;
-}
-
-@keyframes fxBolt {
-  0%, 78%, 100% { opacity: 0; }
-  79%   { opacity: 1; }
-  82%   { opacity: .2; }
-  84%   { opacity: 1; }
-  89%   { opacity: 0; }
-}
-
 /* 主動脈弓的延伸段 */
 .fx-ribbon__body {
   fill: none;
@@ -197,17 +229,6 @@
 @keyframes ribbonSheen {
   from { stroke-dashoffset: 110; }
   to   { stroke-dashoffset: -1000; }
-}
-
-/* 漩渦：光帶繞著原圖那個海浪漩渦的中心轉 */
-.fx-swirl {
-  transform-origin: 349px 246px;
-  animation: fxSwirl 9s linear infinite;
-}
-
-@keyframes fxSwirl {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
 }
 
 /* ==========================================================================
@@ -260,31 +281,30 @@
   align-items: center;
 }
 
-/* logo 是白底的裁切圖。與其想辦法讓白底消失，不如把它做成
-   一張刻意的白色膠囊，讀起來是設計而不是去背沒去乾淨。 */
+/* logo 換成設計提供的透明 PNG 之後，不再需要白色膠囊來遮白底，
+   直接排在背景上就好。 */
 .hero__orgs {
   /* 拉出上面那個垂直置中的流，固定在欄位上方。
      絕對定位的元素是 shrink-to-fit，只給 left:50% 的話可用寬度只剩一半，
      三組 logo 會被擠成一團 —— 要明確給 max-content。 */
   position: absolute;
-  top: 8%;
+  /* 再往上就會撞到主動脈弓 —— logo 是透明 PNG，緞帶的紅會從字的
+     空隙透出來，變得很難讀。17% 剛好落在緞帶下緣之下。 */
+  top: 17%;
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1.4vw, 22px);
-  padding: clamp(6px, .8vw, 12px) clamp(12px, 1.6vw, 24px);
-  background: rgba(255, 255, 255, .96);
-  border-radius: 999px;
-  box-shadow: 0 6px 22px rgba(158, 27, 42, .09);
-  -webkit-backdrop-filter: blur(6px);
-          backdrop-filter: blur(6px);
+  gap: clamp(10px, 1.5vw, 26px);
 }
+/* 標籤放在 logo 上方而不是左邊。四個單位並排時，橫向排列會被
+   「主辦單位」這種標籤吃掉大量寬度，logo 只能縮到看不清楚。 */
 .org {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(5px, .7vw, 10px);
+  gap: clamp(3px, .4vw, 7px);
   opacity: 0;
   animation: fadeUp .7s cubic-bezier(.2, .7, .3, 1) both;
 }
@@ -299,14 +319,16 @@
   white-space: nowrap;
 }
 .org img {
-  height: clamp(18px, 2vw, 32px);
+  height: clamp(22px, 2.8vw, 40px);
   width: auto;
-  mix-blend-mode: multiply;
 }
+/* 今周刊是接近正方的直式 logo，跟橫式的等高會顯得特別小，
+   給多一點高度才有相當的視覺重量。 */
+.org--tall img { height: clamp(28px, 3.5vw, 50px); }
 
 /* 活動全名 */
 .hero__eyebrow {
-  font-size: clamp(12px, 1.25vw, 20px);
+  font-size: clamp(10px, .95vw, 15px);
   font-weight: 700;
   color: var(--red);
   letter-spacing: .02em;
@@ -486,10 +508,12 @@
    使用者若在系統關閉動態效果，插畫維持靜止但完整呈現
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .hills g, .hero__art img, .fx-drop, .fx-bolt, .fx-swirl, .fx-ribbon__sheen,
+  .hills g, .hero__art img, .fx-drop, .part, .fx-ribbon__sheen,
   .ecg__pulse, .org, .hero__eyebrow, .hero__line, .hero__ecg {
     animation: none !important;
   }
   .org, .hero__eyebrow, .hero__line, .hero__ecg { opacity: 1; }
+  /* 閃電那張素材靠動畫才會現身，停掉動畫要補回不透明度，否則永遠看不到 */
+  .part--bolt { opacity: .85; }
   .hero__crosses { display: none; }
 }
