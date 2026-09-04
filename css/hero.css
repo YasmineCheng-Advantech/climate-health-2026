@@ -296,15 +296,14 @@
   width: max-content;
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1.5vw, 26px);
+  gap: clamp(10px, 1.3vw, 18px);
 }
-/* 標籤放在 logo 上方而不是左邊。四個單位並排時，橫向排列會被
-   「主辦單位」這種標籤吃掉大量寬度，logo 只能縮到看不清楚。 */
+/* 每組都是「標籤在左、logo 在右」，四組排成一行。
+   四個單位加上標籤要塞進這一欄，尺寸就得收斂一些。 */
 .org {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: clamp(3px, .4vw, 7px);
+  gap: clamp(4px, .5vw, 7px);
   opacity: 0;
   animation: fadeUp .7s cubic-bezier(.2, .7, .3, 1) both;
 }
@@ -319,16 +318,16 @@
   white-space: nowrap;
 }
 .org img {
-  height: clamp(22px, 2.8vw, 40px);
+  height: clamp(20px, 2.3vw, 32px);
   width: auto;
 }
 /* 今周刊是接近正方的直式 logo，跟橫式的等高會顯得特別小，
    給多一點高度才有相當的視覺重量。 */
-.org--tall img { height: clamp(28px, 3.5vw, 50px); }
+.org--tall img { height: clamp(25px, 2.9vw, 40px); }
 
 /* 活動全名 */
 .hero__eyebrow {
-  font-size: clamp(10px, .95vw, 15px);
+  font-size: clamp(9px, .95vw, 12px);
   font-weight: 700;
   color: var(--red);
   letter-spacing: .02em;
