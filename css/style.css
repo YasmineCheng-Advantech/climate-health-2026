@@ -155,31 +155,6 @@ button { font-family: inherit; cursor: pointer; }
 .nav__toggle.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* ==========================================================================
-   主視覺
-   ========================================================================== */
-.hero { padding-top: var(--nav-h); background: linear-gradient(180deg, #FCEFEE 0%, #FFF9F6 100%); }
-/* position 一定要有：動畫層是 absolute inset:0，
-   少了它會改以視窗為定位基準，所有特效的座標就全錯了 */
-.hero__kv { position: relative; overflow: hidden; }
-.hero__kv img { width: 100%; }
-
-/* 手機才顯示的文字版標題 */
-.hero__text { display: none; }
-
-.hero__bar {
-  width: min(100% - 40px, var(--maxw)); margin: -56px auto 0; position: relative; z-index: 2;
-  background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
-  padding: 26px 34px;
-  display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
-}
-.hero__meta { display: flex; gap: 34px; flex-wrap: wrap; }
-.hero__meta li { display: flex; flex-direction: column; gap: 2px; }
-.hero__meta li + li { padding-left: 34px; border-left: 1px solid var(--line); }
-.hero__meta-label { font-size: 12px; font-weight: 700; letter-spacing: .2em; color: var(--red); }
-.hero__meta-value { font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--ink); }
-.hero__cta { display: flex; gap: 12px; flex-wrap: wrap; }
-
-/* ==========================================================================
    關於
    ========================================================================== */
 .about { display: grid; grid-template-columns: 1.25fr 1fr; gap: 60px; align-items: start; margin-top: 26px; }
@@ -434,25 +409,6 @@ button { font-family: inherit; cursor: pointer; }
   .nav__menu .btn { margin-top: 16px; border-bottom: 0; justify-content: center; padding: 13px 20px; }
 
   .section { padding: 68px 0; }
-
-  /* 主視覺：KV 縮小後圖上文字不易閱讀，改由 HTML 文字承擔標題 */
-  .hero__kv { position: relative; }
-  .hero__kv::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(255,255,255,0) 30%, rgba(255,250,248,.94) 88%, #FFFAF8 100%);
-  }
-  .hero__text {
-    display: block; text-align: center; padding: 0 22px 8px; margin-top: -16px; position: relative; z-index: 1;
-  }
-  .hero__eyebrow { font-size: 13px; font-weight: 700; color: var(--red-deep); letter-spacing: .04em; margin-bottom: 8px; }
-  .hero__title { font-size: clamp(28px, 8.5vw, 42px); font-weight: 900; line-height: 1.35; color: var(--ink); }
-  .hero__title em { font-style: normal; color: var(--red); }
-
-  .hero__bar { margin-top: 20px; padding: 22px; flex-direction: column; align-items: stretch; gap: 20px; }
-  .hero__meta { flex-direction: column; gap: 14px; }
-  .hero__meta li + li { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid var(--line); }
-  .hero__cta { flex-direction: column; }
-  .hero__cta .btn { width: 100%; }
 
   .agenda::before { left: 7px; }
   .agenda__item { grid-template-columns: 1fr; gap: 4px; padding-left: 34px; }
