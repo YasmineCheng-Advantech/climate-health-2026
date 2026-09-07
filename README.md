@@ -3,7 +3,7 @@
 **測試網址**：https://yasminecheng-advantech.github.io/climate-health-2026/
 
 純靜態網站，沒有後端、沒有建置工具、沒有 npm 相依套件。
-主辦：保誠公益基金｜協辦：瀚亞投資、保誠人壽｜指導：國立臺灣師範大學
+主辦：保誠公益基金｜協辦：瀚亞投資、保誠人壽｜媒體協辦：今周刊｜指導：國立臺灣師範大學
 
 > ⚠️ 目前頁面內容為設計稿示意，日期、講者、統計數字**皆未定案**。
 > `index.html` 已加上 `<meta name="robots" content="noindex, nofollow">` 擋搜尋引擎收錄，
@@ -31,10 +31,15 @@ btnet_web/
 │   ├── kv.jpg          主視覺插畫（去背與裁切由 CSS 遮罩處理）
 │   ├── speaker-1~4.jpg 講者照片（尚未提供，載入失敗會顯示 Coming soon）
 │   └── whitepaper.pdf  白皮書全文（尚未提供）
+├── tools/
+│   ├── build-single.py   打包成可直接雙擊開啟的 preview.html
+│   └── build-artifact.py 打包成發布私人預覽連結用的 artifact-preview.html
 ├── 底圖.jpg            原始主視覺（保留備份，網頁實際引用 assets/kv.jpg）
 ├── README.md           本文件
 └── ARCHITECTURE.md     技術架構規劃
 ```
+
+`preview.html` 與 `artifact-preview.html` 都是打包產生的，已列在 `.gitignore`，不進版控。
 
 ---
 
@@ -62,11 +67,15 @@ npx serve .
 python tools/build-single.py
 ```
 
-會產生 `preview.html`（約 470KB），CSS、JS、主視覺全部內嵌在裡面。用 Email、Teams、LINE 傳給對方，**雙擊就能開，不需要伺服器也不需要解壓縮**。
+會產生 `preview.html`（約 490KB），CSS、JS、主視覺全部內嵌在裡面。用 Email、Teams、LINE 傳給對方，**雙擊就能開，不需要伺服器也不需要解壓縮**。
 
 適合企業環境——很多公司的防火牆會擋外部託管服務，但收附件沒問題。
 
 改完內容記得重跑一次指令，`preview.html` 不會自己更新。這個檔案已加進 `.gitignore`，不進版控。
+
+另外有一支 `python tools/build-artifact.py`，產生的 `artifact-preview.html` 是給「發私人預覽連結」用的：
+剝掉 `<html>`／`<head>` 外殼、拿掉還指向 example.com 的 canonical 與 og 標籤，並在畫面上加一個
+「設計稿預覽」浮水印，避免對方誤以為內容已定案。
 
 ### 方法二：VS Code Port Forwarding
 
@@ -177,8 +186,8 @@ git push
 **要真正逐元素拆開（雲自己飄、漩渦自己捲、緞帶自己飄），需要原設計的 AI 或 PSD
 分層檔。** 結構已經搭好，拿到素材後把 `.hero__art` 換成分層的 `<g>` 就行。
 
-三個單位的 logo（`assets/org-*.png`）是從原始 KV 裁切的獨立圖片——商標不該重繪，
-用白色膠囊承載它們的白底。
+四個單位的 logo（`assets/org-*.png`）用的是設計提供的透明 PNG——商標不該重繪。
+排版是標籤在左、logo 在右的水平膠囊，今周刊那顆比例較高，另外用 `.org--tall` 調整。
 
 ## 之後要加動畫的話
 
