@@ -3,7 +3,7 @@
    沿用 style.css 的設計 token、導覽列、按鈕，以及 hero.css 的主視覺。
    這支只放數位專區特有的區塊，class 一律以 dz- 開頭，避免和活動頁打架。
 
-   目前是平面版：翻字卡、騎機車出門等動畫之後再加。
+   三大關鍵密碼已是翻字卡；「騎機車出門」等其他動畫之後再加。
    ========================================================================== */
 
 :root {
@@ -145,8 +145,12 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(16px, 2.4vw, 28px);
+  perspective: 1400px;            /* 進場翻牌用的透視（卡片本身的 transform 吃這個） */
 }
+
+/* ---------- 基本版（沒有 JS）：正反兩面上下並排 ---------- */
 .dz-code {
+  position: relative;
   display: flex; flex-direction: column;
   background: #fff;
   border: 1px solid var(--line);
@@ -154,7 +158,9 @@
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-/* 正面：icon + 數字（之後翻字卡時，這一面先出現） */
+.dz-code__inner { display: flex; flex-direction: column; flex: 1; }
+
+/* 正面：icon + 數字 */
 .dz-code__front {
   padding: 32px 20px 22px;
   text-align: center;
@@ -183,7 +189,7 @@
 }
 .dz-code__num small { font-size: .5em; font-weight: 900; margin-left: .04em; }
 
-/* 背面：數字代表的意思（翻字卡時是翻過來那一面） */
+/* 背面：數字代表的意思 */
 .dz-code__back {
   flex: 1;
   padding: 20px 26px 28px;
@@ -192,6 +198,120 @@
 }
 .dz-code__back h3 { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 .dz-code__back p  { font-size: 15px; line-height: 1.85; color: var(--ink-2); }
+
+/* 翻牌才需要的元素，基本版不顯示 */
+.dz-code__tag,
+.dz-code__hint,
+.dz-code__toggle { display: none; }
+
+/* ---------- 翻字卡（有 JS 時） ----------
+   .dz-code__inner 是翻轉的那一層，兩面疊在同一個 grid 格子裡，
+   卡片高度自動取兩面中較高的那一面，不必寫死。
+   注意：翻轉層的祖先不能有 overflow:hidden，否則 3D 會被壓平、背面直接透出來。 */
+.js .dz-code {
+  background: none;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: none;
+  overflow: visible;
+  perspective: 1200px;
+  /* 進場：從上緣往下翻落，三張依序（--i 由 HTML 帶入） */
+  transform-origin: 50% 0;
+  transition:
+    transform .9s cubic-bezier(.2, .8, .25, 1.12) calc(var(--i, 0) * .16s),
+    opacity .45s ease calc(var(--i, 0) * .16s);
+}
+.js .dz-code:not(.is-in) {
+  opacity: 0;
+  transform: rotateX(-78deg);
+}
+
+.js .dz-code__inner {
+  display: grid;
+  flex: 1;
+  transform-style: preserve-3d;
+  transition: transform .75s cubic-bezier(.3, .7, .2, 1);
+}
+.js .dz-code.is-flipped .dz-code__inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .js .dz-code:hover .dz-code__inner { transform: rotateY(180deg); }
+}
+
+.js .dz-code__front,
+.js .dz-code__back {
+  grid-area: 1 / 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 268px;
+  padding: 28px 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  -webkit-backface-visibility: hidden;
+          backface-visibility: hidden;
+}
+.js .dz-code__front { background: linear-gradient(180deg, #FFFFFF 0%, var(--pink-100) 100%); }
+.js .dz-code__back {
+  transform: rotateY(180deg);
+  border-color: transparent;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .16), transparent 55%),
+    linear-gradient(145deg, var(--red-bright) 0%, var(--red) 45%, var(--red-deep) 100%);
+  color: #fff;
+}
+.js .dz-code__back h3 { color: #fff; font-size: 19px; margin-bottom: 8px; }
+.js .dz-code__back p  { color: rgba(255, 255, 255, .92); }
+
+.js .dz-code__tag {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 2px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+/* 操作提示：觸控裝置寫「點一下」，有滑鼠的寫「移到卡片上」 */
+.js .dz-code__hint {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+.js .dz-code__back .dz-code__hint { color: rgba(255, 255, 255, .78); }
+.dz-code__hint-icon {
+  width: 15px; height: 15px;
+  fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.dz-hint--hover { display: none; }
+@media (hover: hover) {
+  .dz-hint--touch { display: none; }
+  .dz-hint--hover { display: inline; }
+  .js .dz-code__back .dz-code__hint { display: none; }
+}
+
+/* 整張卡蓋一顆透明按鈕：手機點擊、鍵盤 Enter／Space 都從這裡進來 */
+.js .dz-code__toggle {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .js .dz-code__toggle { cursor: default; }   /* 滑鼠移上去就會翻，不需要點 */
+}
 
 /* ==========================================================================
    4 Ch1 暴露跟著你的路徑走
@@ -561,6 +681,8 @@
   .dz-section { padding: 64px 0; }
   .dz-br-md { display: none; }
   .dz-codes { grid-template-columns: 1fr; max-width: 440px; margin-inline: auto; }
+  .js .dz-code__front,
+  .js .dz-code__back { min-height: 236px; }
 
   /* 測站卡片在窄螢幕縮小，仍維持跟插畫同一組 x 位置 */
   .dz-stations { height: 96px; }

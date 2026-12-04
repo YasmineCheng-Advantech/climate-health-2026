@@ -1,6 +1,6 @@
 /* =============================================================
    白皮書數位專區（digital.html）— 前端互動
-   導覽列、目前區塊高亮、六都地圖點選。
+   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、六都地圖點選。
    主視覺的動態沿用 js/animations.js。
    ============================================================= */
 (function () {
@@ -86,6 +86,39 @@
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* ---------- 三大關鍵密碼：翻字卡 ----------
+     進場：每張卡捲進畫面時加上 .is-in，CSS 讓它從上緣翻落（三張依 --i 錯開）。
+     翻面：有滑鼠的裝置靠 CSS :hover；觸控與鍵盤靠 .is-flipped。 */
+  var codes = document.getElementById('codes');
+  if (codes) {
+    var cards = codes.querySelectorAll('.dz-code');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(cards, function (card) { card.classList.add('is-in'); });
+    } else {
+      var cardObserver = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-in');
+          obs.unobserve(entry.target);
+        });
+      }, { threshold: 0.3 });
+      Array.prototype.forEach.call(cards, function (card) { cardObserver.observe(card); });
+    }
+
+    var canHover = window.matchMedia('(hover: hover)');
+    codes.addEventListener('click', function (e) {
+      var btn = e.target.closest('.dz-code__toggle');
+      if (!btn) return;
+      // 有滑鼠時已經靠 hover 翻面，滑鼠點擊不再切換，免得移開後卡片停在背面。
+      // e.detail === 0 代表是鍵盤（Enter／Space）觸發的，一律切換。
+      if (canHover.matches && e.detail !== 0) return;
+      var flipped = btn.closest('.dz-code').classList.toggle('is-flipped');
+      btn.setAttribute('aria-pressed', String(flipped));
+    });
   }
 
   /* ---------- 六都地圖 ---------- */

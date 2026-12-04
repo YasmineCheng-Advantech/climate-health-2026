@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/hero.css">
 <link rel="stylesheet" href="css/digital.css">
@@ -158,9 +159,12 @@
   </section>
 
   <!-- ============ 3 三大關鍵密碼（標題待確認） ============
-       每張卡分成正面（數字＋icon）與背面（說明）兩層。
-       目前先平面並排呈現；之後要做翻字卡，只要把 .dz-code 改成翻轉容器，
-       .dz-code__front / .dz-code__back 疊在一起即可，不必改 HTML。 -->
+       翻字卡：正面是數字＋icon，背面是數字代表的意思。
+       ・桌機：滑鼠移到卡片上翻面
+       ・手機：點一下翻面，再點一下翻回
+       ・鍵盤：Tab 到卡片按 Enter／Space
+       ・捲到這一區時，三張卡依序像翻牌一樣翻進來
+       沒有 JS 時不翻轉，正反兩面上下並排、內容完整可讀。 -->
   <section class="dz-section dz-numbers" id="numbers">
     <div class="container">
       <header class="dz-head">
@@ -172,42 +176,60 @@
         <p class="dz-head__lead">氣候 × 空氣 × 移動，與健康息息相關</p>
       </header>
 
-      <ul class="dz-codes">
-        <li class="dz-code">
-          <div class="dz-code__front">
-            <span class="dz-code__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>
-            </span>
-            <p class="dz-code__num">11<small>月</small>–1<small>月</small></p>
+      <ul class="dz-codes" id="codes">
+        <li class="dz-code" style="--i: 0">
+          <div class="dz-code__inner">
+            <div class="dz-code__front">
+              <span class="dz-code__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>
+              </span>
+              <p class="dz-code__num">11<small>月</small>–1<small>月</small></p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
+            </div>
+            <div class="dz-code__back">
+              <p class="dz-code__tag" aria-hidden="true">11月–1月</p>
+              <h3>六都心血管急診高峰</h3>
+              <p>以逐日急診資料來看，六都心血管急診的高峰，多集中在每年 11 月至隔年 1 月。</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下翻回</span></p>
+            </div>
           </div>
-          <div class="dz-code__back">
-            <h3>六都心血管急診高峰</h3>
-            <p>以逐日急診資料來看，六都心血管急診的高峰，多集中在每年 11 月至隔年 1 月。</p>
-          </div>
+          <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「11月到1月」的說明"></button>
         </li>
-        <li class="dz-code">
-          <div class="dz-code__front">
-            <span class="dz-code__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8.5"/><path d="M12 8v4.5l3 2"/><path d="M9.5 2.5h5"/></svg>
-            </span>
-            <p class="dz-code__num">37<small>%</small></p>
+        <li class="dz-code" style="--i: 1">
+          <div class="dz-code__inner">
+            <div class="dz-code__front">
+              <span class="dz-code__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8.5"/><path d="M12 8v4.5l3 2"/><path d="M9.5 2.5h5"/></svg>
+              </span>
+              <p class="dz-code__num">37<small>%</small></p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
+            </div>
+            <div class="dz-code__back">
+              <p class="dz-code__tag" aria-hidden="true">37%</p>
+              <h3>「沒空注意」是最大阻礙</h3>
+              <p>未採取防護行動的受訪者中，37.0% 的主因是「平時生活沒空注意」。</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下翻回</span></p>
+            </div>
           </div>
-          <div class="dz-code__back">
-            <h3>「沒空注意」是最大阻礙</h3>
-            <p>未採取防護行動的受訪者中，37.0% 的主因是「平時生活沒空注意」。</p>
-          </div>
+          <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「37%」的說明"></button>
         </li>
-        <li class="dz-code">
-          <div class="dz-code__front">
-            <span class="dz-code__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.8"/><circle cx="18" cy="17" r="2.8"/><path d="M8.8 17h6.4l2-6.5h-3.6M15 6.5h2.2l.8 4"/><path d="M4 12.5h5.5l1.5 4.5"/></svg>
-            </span>
-            <p class="dz-code__num">48.6<small>%</small></p>
+        <li class="dz-code" style="--i: 2">
+          <div class="dz-code__inner">
+            <div class="dz-code__front">
+              <span class="dz-code__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.8"/><circle cx="18" cy="17" r="2.8"/><path d="M8.8 17h6.4l2-6.5h-3.6M15 6.5h2.2l.8 4"/><path d="M4 12.5h5.5l1.5 4.5"/></svg>
+              </span>
+              <p class="dz-code__num">48.6<small>%</small></p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
+            </div>
+            <div class="dz-code__back">
+              <p class="dz-code__tag" aria-hidden="true">48.6%</p>
+              <h3>近半數靠機車通勤</h3>
+              <p>48.6% 受訪者以機車作為主要通勤工具，每天直接暴露在路上的排氣與冷風中。</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下翻回</span></p>
+            </div>
           </div>
-          <div class="dz-code__back">
-            <h3>近半數靠機車通勤</h3>
-            <p>48.6% 受訪者以機車作為主要通勤工具，每天直接暴露在路上的排氣與冷風中。</p>
-          </div>
+          <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「48.6%」的說明"></button>
         </li>
       </ul>
       <p class="dz-source">資料來源：臺師大研究團隊六都心血管急診城市別分析；全國民眾氣候變遷與健康問卷調查（2026，有效樣本 1,512 份）。</p>
