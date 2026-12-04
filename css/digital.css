@@ -3,7 +3,7 @@
    沿用 style.css 的設計 token、導覽列、按鈕，以及 hero.css 的主視覺。
    這支只放數位專區特有的區塊，class 一律以 dz- 開頭，避免和活動頁打架。
 
-   動畫：三大關鍵密碼翻字卡、Ch1 騎機車出門（邏輯在 js/digital.js）。
+   動畫：三大關鍵密碼翻字卡、Ch1 騎機車出門、Ch2 六都地圖（邏輯在 js/digital.js）。
    ========================================================================== */
 
 :root {
@@ -626,19 +626,23 @@
 .dz-county--mixed,
 .dz-county--transport {
   cursor: pointer;
-  transition: opacity .2s, filter .2s;
+  transition: fill .35s ease, opacity .25s ease, filter .2s;
 }
-.dz-county--traffic   { fill: color-mix(in srgb, var(--dz-traffic) 55%, #fff); }
-.dz-county--mixed     { fill: color-mix(in srgb, var(--dz-mixed) 60%, #fff); }
-.dz-county--transport { fill: color-mix(in srgb, var(--dz-transport) 50%, #fff); }
+/* 淡色＝型態色與白色混合（55% / 60% / 50%）。這裡刻意寫死成 hex，不用 color-mix()：
+   Chrome 在 color-mix() 與一般 rgb 之間做上色動畫時，中間會閃出錯誤的亮黃色。 */
+.dz-county--traffic   { fill: #EE9995; }
+.dz-county--mixed     { fill: #F1C88B; }
+.dz-county--transport { fill: #9DCBD0; }
 .dz-county--traffic.is-active   { fill: var(--dz-traffic); }
 .dz-county--mixed.is-active     { fill: var(--dz-mixed); }
 .dz-county--transport.is-active { fill: var(--dz-transport); }
 .dz-county[data-city]:hover { filter: brightness(.94); }
 
-.dz-tw__marks line   { stroke: #9A9396; stroke-width: 1.3; }
-.dz-tw__marks circle { fill: #fff; stroke: #6B6E73; stroke-width: 2.4; }
-.dz-tw__marks g.is-active circle { fill: var(--red); stroke: #fff; }
+.dz-tw__marks g    { transition: opacity .25s ease; }
+.dz-tw__marks line { stroke: #9A9396; stroke-width: 1.3; }
+.dz-tw__dot        { fill: #fff; stroke: #6B6E73; stroke-width: 2.4; transition: fill .25s, stroke .25s; }
+.dz-tw__marks g.is-active .dz-tw__dot { fill: var(--red); stroke: #fff; }
+.dz-tw__ring       { display: none; }
 
 /* 城市標籤：--lx / --ly 是 SVG viewBox 座標，換算成相對於地圖框的百分比。
    viewBox 是 -70 -10 500 740，改 viewBox 時這裡要一起改。 */
@@ -661,7 +665,7 @@
   letter-spacing: .04em;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(43, 39, 41, .10);
-  transition: background .2s, color .2s, transform .2s;
+  transition: background .2s, color .2s, transform .2s, opacity .25s;
 }
 .dz-pin--mixed     { --c: #D48A1E; }
 .dz-pin--transport { --c: var(--dz-transport); }
@@ -704,6 +708,13 @@
   letter-spacing: .06em;
 }
 .dz-type__text small { margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
+@media (hover: hover) {
+  .dz-type { transition: border-color .2s, box-shadow .2s; }
+  .dz-type:hover { border-color: color-mix(in srgb, var(--c) 45%, #fff); box-shadow: var(--shadow); }
+}
+
+/* 移到型態卡片上時，其他型態的城市淡掉（.is-dim 由 JS 加） */
+.dz-tw .is-dim { opacity: .25; }
 
 /* 城市說明 */
 .dz-panel {
@@ -741,6 +752,94 @@
 .dz-panel__temp strong { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .dz-panel__note  { font-size: 13px; color: var(--muted); }
 .dz-panel__summary { margin-top: 16px; font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+
+/* 只給螢幕閱讀器讀的文字 */
+.dz-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 六都地圖（動畫）----------
+   .is-animated 由 JS 加在 .dz-cities__grid 上，只有會播動畫時才先把東西藏起來；
+   地圖、型態卡片、說明卡各自捲進畫面時加上 .is-in 開始進場。
+   進場一律用 animation 搭配 fill-mode: backwards：播完就回到一般樣式，
+   不會留下 transition-delay 拖慢之後的 hover 與點選。
+   標籤 hover 用 transform，所以進場改動獨立的 scale / translate 屬性。 */
+.dz-tw [data-city="taipei"]    { --i: 0; }
+.dz-tw [data-city="newtaipei"] { --i: 1; }
+.dz-tw [data-city="taoyuan"]   { --i: 2; }
+.dz-tw [data-city="taichung"]  { --i: 3; }
+.dz-tw [data-city="tainan"]    { --i: 4; }
+.dz-tw [data-city="kaohsiung"] { --i: 5; }
+.dz-type { --j: 0; }
+.dz-type:nth-child(2) { --j: 1; }
+.dz-type:nth-child(3) { --j: 2; }
+
+.is-animated .dz-tw:not(.is-in) .dz-tw__svg,
+.is-animated .dz-tw:not(.is-in) .dz-pin,
+.is-animated .dz-types:not(.is-in) .dz-type,
+.is-animated .dz-panel:not(.is-in) { opacity: 0; }
+
+/* 1. 地圖浮上來 */
+.is-animated .dz-tw.is-in .dz-tw__svg {
+  animation: dz-map-rise .8s cubic-bezier(.2, .7, .3, 1) backwards;
+}
+/* 2. 六都由北到南依序從灰色上色 */
+.is-animated .dz-tw.is-in .dz-county[data-city] {
+  animation: dz-county-in .55s ease calc(.45s + var(--i) * .16s) backwards;
+}
+/* 3. 城市點落下、引線從點拉到標籤、標籤彈出 */
+.is-animated .dz-tw.is-in .dz-tw__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dz-dot-in .5s cubic-bezier(.3, 1.6, .5, 1) calc(.6s + var(--i) * .16s) backwards;
+}
+.is-animated .dz-tw__marks line { stroke-dasharray: var(--len); }
+.is-animated .dz-tw.is-in .dz-tw__marks line {
+  animation: dz-line-draw .35s ease-out calc(.75s + var(--i) * .16s) backwards;
+}
+.is-animated .dz-tw.is-in .dz-pin {
+  animation: dz-pin-in .5s cubic-bezier(.3, 1.5, .5, 1) calc(.9s + var(--i) * .16s) backwards;
+}
+/* 4. 型態卡片與說明卡 */
+.is-animated .dz-types.is-in .dz-type {
+  animation: dz-fade-up .55s ease calc(.35s + var(--j) * .14s) backwards;
+}
+.is-animated .dz-panel.is-in {
+  animation: dz-fade-up .6s ease .45s backwards;
+}
+
+/* 切換城市：說明卡內容淡出 → 換字 → 淡入，邊條與型態色塊跟著換色 */
+.is-animated .dz-panel { transition: border-color .35s ease; }
+.is-animated .dz-panel__type { transition: background-color .35s ease, color .35s ease; }
+.is-animated .dz-panel > * { transition: opacity .18s ease, translate .18s ease; }
+.is-animated .dz-panel.is-swapping > * { opacity: 0; translate: 0 6px; }
+
+/* 目前選取城市的脈衝圈（進場播完才開始） */
+.dz-tw.is-done .dz-tw__marks g.is-active .dz-tw__ring {
+  display: inline;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dz-ring 1.8s ease-out infinite;
+}
+
+@keyframes dz-map-rise  { from { opacity: 0; transform: translateY(18px); } }
+@keyframes dz-county-in { from { fill: #E9E4E4; } }
+@keyframes dz-dot-in    { from { transform: scale(0); } }
+@keyframes dz-line-draw { from { stroke-dashoffset: var(--len); } }
+@keyframes dz-pin-in    { from { opacity: 0; scale: .5; } }
+@keyframes dz-fade-up   { from { opacity: 0; translate: 0 14px; } }
+@keyframes dz-ring {
+  from { opacity: .85; transform: scale(1); }
+  to   { opacity: 0;   transform: scale(3.6); }
+}
 
 /* ==========================================================================
    頁尾

@@ -1,6 +1,6 @@
 /* =============================================================
    白皮書數位專區（digital.html）— 前端互動
-   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、Ch1 騎機車出門、六都地圖點選。
+   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、Ch1 騎機車出門、Ch2 六都地圖（點選與動畫）。
    主視覺的動態沿用 js/animations.js。
    ============================================================= */
 (function () {
@@ -294,29 +294,71 @@
     if (replay) replay.addEventListener('click', play);
   }
 
-  /* ---------- 六都地圖 ---------- */
+  /* ---------- 六都地圖 ----------
+     點選：地圖色塊、城市點、標籤同步高亮，右側說明卡換成該城市。
+     動畫（使用者關閉動態效果時全部略過，直接顯示結果）：
+       進場 — 地圖浮上來，六都由北到南依序上色，城市點落下、引線畫出、標籤彈出；
+              型態卡片、說明卡各自捲進畫面時進場，低溫門檻從 25°C 降到該城市的數字。
+       切換 — 說明卡淡出換字再淡入，溫度從上一個城市的數字滾到新的數字；
+              目前選取的城市外圍有脈衝圈。
+     型態卡片：有滑鼠的裝置移上去時，地圖只留下該型態的城市。 */
   var map = document.getElementById('twMap');
   var panel = document.getElementById('cityPanel');
   if (!map || !panel) return;
 
+  var grid = map.closest('.dz-cities__grid') || map.parentNode;
   var fields = {
     name: document.getElementById('cityName'),
     type: document.getElementById('cityType'),
-    temp: document.getElementById('cityTemp'),
+    temp: document.getElementById('cityTemp'),          // 畫面上會滾動的數字（對螢幕閱讀器隱藏）
+    tempText: document.getElementById('cityTempText'),  // 給螢幕閱讀器的完整文字
     summary: document.getElementById('citySummary')
   };
   var targets = map.querySelectorAll('[data-city]');
   var pins = map.querySelectorAll('.dz-pin');
+  var PANEL_TYPES = ['dz-panel--traffic', 'dz-panel--mixed', 'dz-panel--transport'];
+  var INTRO_TEMP = 25;   // 進場時溫度從幾度開始往下降
+
+  var mapMotion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                  'IntersectionObserver' in window;
+  var current = null;
+  var picked = false;    // 使用者點過城市後，進場的降溫動畫就不再播
+  var swapTimer = 0;
+  var countRaf = 0;
+
+  function countTemp(from, to, duration) {
+    cancelAnimationFrame(countRaf);
+    var start = 0;
+    function step(now) {
+      if (!start) start = now;
+      var t = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      fields.temp.textContent = (from + (to - from) * eased).toFixed(1);
+      if (t < 1) countRaf = requestAnimationFrame(step);
+    }
+    countRaf = requestAnimationFrame(step);
+  }
+
+  function showCity(c, fromTemp) {
+    fields.name.textContent = c.name;
+    fields.type.textContent = c.typeName;
+    fields.summary.textContent = c.summary;
+    if (fields.tempText) fields.tempText.textContent = '約 ' + c.temp + '°C';
+    PANEL_TYPES.forEach(function (t) { panel.classList.remove(t); });
+    panel.classList.add('dz-panel--' + c.type);
+    if (fromTemp === undefined || isNaN(fromTemp)) {
+      cancelAnimationFrame(countRaf);
+      fields.temp.textContent = c.temp;
+    } else {
+      countTemp(fromTemp, parseFloat(c.temp), 700);
+    }
+  }
 
   function select(code) {
     var c = CITIES[code];
-    if (!c) return;
-
-    fields.name.textContent = c.name;
-    fields.type.textContent = c.typeName;
-    fields.temp.textContent = c.temp;
-    fields.summary.textContent = c.summary;
-    panel.className = 'dz-panel dz-panel--' + c.type;
+    if (!c || code === current) return;
+    var first = current === null;
+    current = code;
 
     // SVG 元素在舊版 Safari 沒有 classList.toggle 的第二個參數支援，分開寫
     Array.prototype.forEach.call(targets, function (el) {
@@ -326,12 +368,76 @@
     Array.prototype.forEach.call(pins, function (btn) {
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-city') === code));
     });
+
+    if (first || !mapMotion) {
+      showCity(c);
+      return;
+    }
+    // 說明卡先淡出，換好字再淡入；溫度從目前畫面上的數字接著滾
+    var fromTemp = parseFloat(fields.temp.textContent);
+    panel.classList.add('is-swapping');
+    clearTimeout(swapTimer);
+    swapTimer = setTimeout(function () {
+      showCity(c, fromTemp);
+      panel.classList.remove('is-swapping');
+    }, 180);
   }
 
   map.addEventListener('click', function (e) {
     var el = e.target.closest('[data-city]');
-    if (el) select(el.getAttribute('data-city'));
+    if (!el) return;
+    picked = true;
+    select(el.getAttribute('data-city'));
   });
 
   select(DEFAULT_CITY);
+
+  // 型態卡片 hover：地圖只留下該型態的城市（觸控裝置不做，免得點一下就卡在半透明）
+  if (window.matchMedia('(hover: hover)').matches) {
+    Array.prototype.forEach.call(grid.querySelectorAll('.dz-type'), function (li) {
+      var kind = PANEL_TYPES.map(function (t) { return t.replace('dz-panel--', ''); })
+        .filter(function (k) { return li.classList.contains('dz-type--' + k); })[0];
+      if (!kind) return;
+      li.addEventListener('mouseenter', function () {
+        Array.prototype.forEach.call(targets, function (el) {
+          if (CITIES[el.getAttribute('data-city')].type === kind) el.classList.remove('is-dim');
+          else el.classList.add('is-dim');
+        });
+      });
+      li.addEventListener('mouseleave', function () {
+        Array.prototype.forEach.call(targets, function (el) { el.classList.remove('is-dim'); });
+      });
+    });
+  }
+
+  if (!mapMotion) return;
+
+  // 引線長度交給 CSS 畫線（stroke-dashoffset 從全長退到 0）
+  Array.prototype.forEach.call(map.querySelectorAll('.dz-tw__marks line'), function (line) {
+    var dx = line.x2.baseVal.value - line.x1.baseVal.value;
+    var dy = line.y2.baseVal.value - line.y1.baseVal.value;
+    line.style.setProperty('--len', Math.sqrt(dx * dx + dy * dy).toFixed(1));
+  });
+  fields.temp.textContent = INTRO_TEMP.toFixed(1);
+  grid.classList.add('is-animated');
+
+  // 地圖、型態卡片、說明卡各自捲進畫面才進場（手機上三者是上下排的）
+  var introObserver = new IntersectionObserver(function (entries, obs) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      obs.unobserve(el);
+      el.classList.add('is-in');
+      if (el === map) {
+        setTimeout(function () { map.classList.add('is-done'); }, 2100);   // 進場播完才開始脈衝圈
+      } else if (el === panel) {
+        setTimeout(function () {
+          if (!picked) countTemp(INTRO_TEMP, parseFloat(CITIES[current].temp), 1100);
+        }, 550);
+      }
+    });
+  }, { threshold: 0.3 });
+  [map, grid.querySelector('.dz-types'), panel].forEach(function (el) {
+    if (el) introObserver.observe(el);
+  });
 })();
