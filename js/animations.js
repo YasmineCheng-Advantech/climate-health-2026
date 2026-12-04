@@ -29,6 +29,7 @@
   var layers = [
     { el: stage.querySelector('.hero__sky'),     depth: 0.25 },
     { el: stage.querySelector('.hero__art'),     depth: 1.40 },
+    { el: stage.querySelector('.hero__parts'),   depth: 1.40 },   // 漩渦與閃電素材疊在插畫上，同理要一起動
     { el: stage.querySelector('.hero__fx'),      depth: 1.40 },   // 動態層必須跟插畫同步，否則雨會離開雲
     { el: stage.querySelector('.hero__content'), depth: 0.55 }
   ].filter(function (l) { return l.el; });

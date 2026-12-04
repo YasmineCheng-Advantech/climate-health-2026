@@ -449,10 +449,14 @@
     margin-inline: auto;
   }
   /* 用 left/right + margin auto 置中，不要用 transform ——
-     那一格留給 JS 的視差，兩邊搶會互相蓋掉 */
+     那一格留給 JS 的視差，兩邊搶會互相蓋掉。
+     去背素材層（漩渦、雲與閃電）也要跟著插畫走，少了它漩渦會飄到心形外面。 */
+  .hero__parts,
   .hero__fx {
     position: absolute;
-    top: 0; left: 0; right: 0;
+    /* bottom 要明確放掉：.hero__layer 的 inset:0 會把高度撐成整個舞台，
+       aspect-ratio 就失效，素材的百分比座標也對不回插畫 */
+    top: 0; left: 0; right: 0; bottom: auto;
     width: min(100%, 520px);
     height: auto;
     margin-inline: auto;
