@@ -1,6 +1,6 @@
 /* =============================================================
    白皮書數位專區（digital.html）— 前端互動
-   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、六都地圖點選。
+   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、Ch1 騎機車出門、六都地圖點選。
    主視覺的動態沿用 js/animations.js。
    ============================================================= */
 (function () {
@@ -119,6 +119,179 @@
       var flipped = btn.closest('.dz-code').classList.toggle('is-flipped');
       btn.setAttribute('aria-pressed', String(flipped));
     });
+  }
+
+  setupRide();
+
+  /* ---------- Ch1 騎機車出門 ----------
+     路線圖捲進畫面時，機車從住家沿 .ra-path 騎到辦公室門口；
+     騎過哪個測站，那一站的燈號（上方卡片＋路線上的圖釘）才亮起來。
+     自動只播一次，播完出現「再騎一次」。
+     使用者關閉動態效果、或瀏覽器太舊時不啟動，維持三站全亮的靜態插畫。 */
+  function setupRide() {
+    var fig = document.getElementById('routeFigure');
+    if (!fig) return;
+    var path = fig.querySelector('.ra-path');
+    var trail = fig.querySelector('.ra-path-done');
+    var rider = fig.querySelector('.ra-rider');
+    var puffs = fig.querySelector('.ra-puffs');
+    var replay = fig.querySelector('.dz-replay');
+    if (!path || !rider || typeof path.getPointAtLength !== 'function') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var ANCHOR = { x: 27, y: 49 };   // 機車著地點：兩輪中間、輪子底部（.ra-rider 的區域座標）
+    var TAIL = { x: -8, y: 31 };     // 排氣管
+    var START_X = 170;               // 從住家門口出發
+    var STOP_X = 818;                // 停在辦公室前，車頭不要插進大樓
+    var DURATION = 7000;
+    var MAX_TILT = 8;                // 上下坡最多傾斜幾度，太斜會像要翻車
+
+    var total = path.getTotalLength();
+
+    // 沿路線每 2 單位取樣一次，用來換算「某個 x / 某個測站」在路線上的長度
+    var samples = [];
+    for (var l = 0; l <= total; l += 2) {
+      var pt = path.getPointAtLength(l);
+      samples.push({ l: l, x: pt.x, y: pt.y });
+    }
+    function lengthAtX(x) {
+      for (var i = 0; i < samples.length; i++) if (samples[i].x >= x) return samples[i].l;
+      return total;
+    }
+    function lengthNear(x, y) {
+      var best = samples[0];
+      var bestD = Infinity;
+      samples.forEach(function (s) {
+        var d = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y);
+        if (d < bestD) { bestD = d; best = s; }
+      });
+      return best.l;
+    }
+    var startL = lengthAtX(START_X);
+    var endL = lengthAtX(STOP_X);
+
+    var stops = ['a', 'b', 'c'].map(function (key) {
+      var pin = fig.querySelector('.ra-pin[data-station="' + key + '"]');
+      var card = fig.querySelector('.dz-station[data-station="' + key + '"]');
+      if (!pin || !card) return null;
+      var m = pin.transform.baseVal.consolidate().matrix;
+      return { pin: pin, card: card, at: lengthNear(m.e, m.f), lit: false };
+    }).filter(Boolean);
+
+    function light(stop, on) {
+      stop.lit = on;
+      // SVG 元素在舊版 Safari 不支援 classList.toggle 的第二個參數，分開寫
+      if (on) {
+        stop.card.classList.add('is-lit');
+        stop.pin.classList.add('is-lit');
+      } else {
+        stop.card.classList.remove('is-lit');
+        stop.pin.classList.remove('is-lit');
+      }
+    }
+
+    function tiltAt(len) {
+      var a = path.getPointAtLength(Math.max(len - 8, 0));
+      var b = path.getPointAtLength(Math.min(len + 8, total));
+      var deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * 0.5;
+      return Math.max(-MAX_TILT, Math.min(MAX_TILT, deg));
+    }
+
+    function place(len, deg) {
+      var p = path.getPointAtLength(len);
+      rider.setAttribute('transform',
+        'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + deg.toFixed(2) + ') ' +
+        'translate(' + (-ANCHOR.x) + ' ' + (-ANCHOR.y) + ')');
+      return p;
+    }
+
+    function puff(p, deg) {
+      if (!puffs) return;
+      var r = deg * Math.PI / 180;
+      var dx = TAIL.x - ANCHOR.x;
+      var dy = TAIL.y - ANCHOR.y;
+      var c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('class', 'ra-puff');
+      c.setAttribute('cx', (p.x + dx * Math.cos(r) - dy * Math.sin(r)).toFixed(1));
+      c.setAttribute('cy', (p.y + dx * Math.sin(r) + dy * Math.cos(r)).toFixed(1));
+      c.setAttribute('r', (3.5 + Math.random() * 2.5).toFixed(1));
+      puffs.appendChild(c);
+      setTimeout(function () { c.remove(); }, 1300);
+    }
+
+    function setTrail(len) {
+      if (trail) trail.style.strokeDashoffset = (1000 - len / total * 1000).toFixed(1);
+    }
+
+    var raf = 0;
+    var elapsed = 0;
+    var last = 0;
+    var lastPuff = 0;
+    var tilt = 0;
+
+    function reset() {
+      cancelAnimationFrame(raf);
+      elapsed = 0;
+      last = 0;
+      lastPuff = 0;
+      stops.forEach(function (s) { light(s, false); });
+      if (puffs) puffs.textContent = '';
+      tilt = tiltAt(startL);
+      place(startL, tilt);
+      setTrail(startL);
+      fig.classList.remove('is-riding');
+    }
+
+    function frame(now) {
+      // 切到別的分頁時 rAF 會停，回來那一格的時間差很大；限制單格最多 50ms，機車才不會瞬移
+      if (!last) last = now;
+      elapsed += Math.min(now - last, 50);
+      last = now;
+
+      var t = Math.min(elapsed / DURATION, 1);
+      var eased = (1 - Math.cos(Math.PI * t)) / 2;   // 起步、煞車都慢一點
+      var len = startL + (endL - startL) * eased;
+      tilt += (tiltAt(len) - tilt) * 0.2;              // 坡度變化平滑過去，不要一格一格抖
+      var p = place(len, tilt);
+      setTrail(len);
+
+      stops.forEach(function (s) {
+        if (!s.lit && len >= s.at - 12) light(s, true);   // 車頭經過圖釘時就亮
+      });
+
+      if (t > 0.02 && t < 0.95 && now - lastPuff > 170) {
+        puff(p, tilt);
+        lastPuff = now;
+      }
+
+      if (t < 1) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        fig.classList.remove('is-riding');
+        if (replay) replay.hidden = false;
+      }
+    }
+
+    function play() {
+      reset();
+      fig.classList.add('is-riding');
+      raf = requestAnimationFrame(frame);
+    }
+
+    fig.classList.add('is-animated');
+    reset();
+
+    var rideObserver = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      rideObserver.disconnect();
+      play();
+    }, { threshold: 0.5 });
+    rideObserver.observe(fig);
+
+    // 按鈕第一次出現後就一直留著（騎行中按下會從頭再騎），避免按鈕藏起來時鍵盤焦點掉回頁首
+    if (replay) replay.addEventListener('click', play);
   }
 
   /* ---------- 六都地圖 ---------- */

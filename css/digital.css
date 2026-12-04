@@ -3,7 +3,7 @@
    沿用 style.css 的設計 token、導覽列、按鈕，以及 hero.css 的主視覺。
    這支只放數位專區特有的區塊，class 一律以 dz- 開頭，避免和活動頁打架。
 
-   三大關鍵密碼已是翻字卡；「騎機車出門」等其他動畫之後再加。
+   動畫：三大關鍵密碼翻字卡、Ch1 騎機車出門（邏輯在 js/digital.js）。
    ========================================================================== */
 
 :root {
@@ -376,11 +376,38 @@
 
 .dz-route-art { display: block; width: 100%; height: auto; margin-top: -6px; }
 .dz-map-route figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 14px;
   margin-top: 6px;
   font-size: 13px;
   color: var(--muted);
   text-align: center;
 }
+.dz-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--red) 35%, #fff);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.dz-replay[hidden] { display: none; }
+.dz-replay svg {
+  width: 15px; height: 15px;
+  fill: none; stroke: currentColor; stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.dz-replay:hover { background: var(--red); color: #fff; }
+.dz-replay:focus-visible { outline: 3px solid color-mix(in srgb, var(--red) 45%, transparent); outline-offset: 2px; }
 
 /* 插畫配色 */
 .ra-city rect   { fill: #DCE9EE; }
@@ -394,11 +421,10 @@
   stroke-linecap: round;
   stroke-dasharray: 2 11;
 }
+.ra-path-done { display: none; }
 .ra-pins line   { stroke: #C9BDBE; stroke-width: 2; stroke-dasharray: 3 4; }
-.ra-pins circle { stroke: #fff; stroke-width: 3; }
-.ra-pin--yellow { fill: var(--aqi-yellow); }
-.ra-pin--orange { fill: var(--aqi-orange); }
-.ra-pin--green  { fill: var(--aqi-green); }
+.ra-pin__dot    { fill: var(--c); stroke: #fff; stroke-width: 3; }
+.ra-pin__ring   { display: none; }
 .ra-home__roof  { fill: var(--red-bright); }
 .ra-home__wall  { fill: #FFF4E8; stroke: #E9D7C2; stroke-width: 2; }
 .ra-home__door  { fill: #C98B5E; }
@@ -409,6 +435,7 @@
 .ra-trees circle { fill: #8CCB8F; }
 .ra-trees rect   { fill: #A77B5A; }
 .ra-rider__wheel  { fill: #4A4B4F; stroke: #fff; stroke-width: 3; }
+.ra-rider__spoke  { fill: none; stroke: #8E9095; stroke-width: 2; stroke-linecap: round; }
 .ra-rider__bike   { fill: var(--red-bright); }
 .ra-rider__front  { fill: none; stroke: #4A4B4F; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .ra-rider__body   { fill: none; stroke: #5C6F7B; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
@@ -423,6 +450,79 @@
   text-anchor: middle;
   letter-spacing: .1em;
 }
+
+/* ---------- 騎機車出門（動畫）----------
+   .is-animated 由 JS 加上，只有會播動畫時才把燈號先關掉；
+   沒有 JS 或使用者關閉動態效果時，以上就是完整的靜態插畫（三站全亮）。
+   測站卡片本身用 transform: translateX(-50%) 定位，所以動畫一律用獨立的
+   translate / scale 屬性，才不會蓋掉定位。 */
+.dz-map-route.is-animated .dz-station {
+  transition: opacity .45s ease, filter .45s ease, translate .45s ease;
+}
+.dz-map-route.is-animated .dz-station:not(.is-lit) {
+  opacity: .45;
+  filter: grayscale(1);
+  translate: 0 6px;
+}
+.dz-map-route.is-animated .dz-station.is-lit {
+  animation: dz-station-pop .55s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes dz-station-pop {
+  0%   { scale: .92; }
+  55%  { scale: 1.07; }
+  100% { scale: 1; }
+}
+
+.dz-map-route.is-animated .ra-pin .ra-pin__dot { transition: fill .3s ease; }
+.dz-map-route.is-animated .ra-pin:not(.is-lit) .ra-pin__dot { fill: #D8D0D1; }
+.dz-map-route.is-animated .ra-pin:not(.is-lit) line { opacity: .45; }
+.dz-map-route.is-animated .ra-pin.is-lit .ra-pin__ring {
+  display: inline;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ra-ping 1s ease-out both;
+}
+@keyframes ra-ping {
+  from { opacity: .9; transform: scale(1); }
+  to   { opacity: 0;  transform: scale(3.4); }
+}
+
+/* 騎過的路段：實線，蓋在虛線下面；pathLength=1000，JS 改 dashoffset 畫出來 */
+.dz-map-route.is-animated .ra-path-done {
+  display: inline;
+  fill: none;
+  stroke: var(--red-bright);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  opacity: .5;
+}
+
+/* 排氣：從排氣管冒出、往後上方飄散 */
+.ra-puff {
+  fill: #B9B4B5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ra-puff 1.2s ease-out forwards;
+}
+@keyframes ra-puff {
+  from { opacity: .6; transform: translate(0, 0) scale(.5); }
+  to   { opacity: 0;  transform: translate(-22px, -12px) scale(2.2); }
+}
+
+/* 騎行中：車身輕微顛簸、輪子轉動 */
+.is-riding .ra-rider__inner { animation: ra-bob .32s ease-in-out infinite alternate; }
+.is-riding .ra-rider__spoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ra-spin .45s linear infinite;
+}
+@keyframes ra-bob  { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+@keyframes ra-spin { to { transform: rotate(360deg); } }
 
 /* 機車與捷運對照 */
 .dz-modes {

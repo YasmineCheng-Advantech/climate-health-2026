@@ -251,22 +251,26 @@
 
       <!-- 插畫路線圖：住家 → 沿途 → 工作地，三個測站燈號不同。
            測站的 AQI 數字是示意值（待確認是否保留測站文字）。
-           燈號顏色依環境部 AQI 分級：良好綠、普通黃、對敏感族群不健康橘。 -->
-      <figure class="dz-map-route">
+           燈號顏色依環境部 AQI 分級：良好綠、普通黃、對敏感族群不健康橘。
+
+           動畫「騎機車出門」（js/digital.js 的 setupRide）：捲到這裡時機車從住家出發，
+           沿 .ra-path 騎到辦公室，經過測站時那一站的燈號才亮起來。
+           沒有 JS 或使用者關閉動態效果時，就是這張靜態插畫、三站全亮。 -->
+      <figure class="dz-map-route" id="routeFigure">
         <ol class="dz-stations" aria-label="通勤沿途的三個監測點（示意）">
-          <li class="dz-station dz-station--yellow" style="--x: 30%">
+          <li class="dz-station dz-station--yellow" data-station="a" style="--x: 30%">
             <span class="dz-station__dot" aria-hidden="true"></span>
             <span class="dz-station__name">監測點 A</span>
             <span class="dz-station__aqi">AQI 72</span>
             <span class="dz-station__tag">普通</span>
           </li>
-          <li class="dz-station dz-station--orange" style="--x: 51%">
+          <li class="dz-station dz-station--orange" data-station="b" style="--x: 51%">
             <span class="dz-station__dot" aria-hidden="true"></span>
             <span class="dz-station__name">監測點 B</span>
             <span class="dz-station__aqi">AQI 115</span>
             <span class="dz-station__tag">對敏感族群不健康</span>
           </li>
-          <li class="dz-station dz-station--green" style="--x: 72%">
+          <li class="dz-station dz-station--green" data-station="c" style="--x: 72%">
             <span class="dz-station__dot" aria-hidden="true"></span>
             <span class="dz-station__name">監測點 C</span>
             <span class="dz-station__aqi">AQI 56</span>
@@ -305,13 +309,14 @@
             <path class="ra-metro__win" d="M616,128 h22 v9 h-22z M646,128 h22 v9 h-22z M676,128 h22 v9 h-22z M706,128 h22 v9 h-22z M736,128 h22 v9 h-22z"/>
           </g>
 
-          <!-- 通勤路線：住家到辦公室的虛線 -->
+          <!-- 通勤路線：住家到辦公室的虛線。.ra-path-done 是騎過的那一段，由 JS 隨機車前進畫出來 -->
+          <path class="ra-path-done" pathLength="1000" d="M150,178 C230,150 260,206 300,196 C360,180 440,140 510,150 C580,160 640,196 720,186 C780,178 820,162 880,168"/>
           <path class="ra-path" d="M150,178 C230,150 260,206 300,196 C360,180 440,140 510,150 C580,160 640,196 720,186 C780,178 820,162 880,168"/>
           <!-- 三個測站在路線上的落點，對應上方的 --x -->
           <g class="ra-pins">
-            <g transform="translate(300 196)"><line y1="-62" y2="-8"/><circle r="7" class="ra-pin--yellow"/></g>
-            <g transform="translate(510 150)"><line y1="-16" y2="-8"/><circle r="7" class="ra-pin--orange"/></g>
-            <g transform="translate(720 186)"><line y1="-52" y2="-8"/><circle r="7" class="ra-pin--green"/></g>
+            <g class="ra-pin" data-station="a" style="--c: var(--aqi-yellow)" transform="translate(300 196)"><line y1="-62" y2="-8"/><circle class="ra-pin__ring" r="7"/><circle class="ra-pin__dot" r="7"/></g>
+            <g class="ra-pin" data-station="b" style="--c: var(--aqi-orange)" transform="translate(510 150)"><line y1="-16" y2="-8"/><circle class="ra-pin__ring" r="7"/><circle class="ra-pin__dot" r="7"/></g>
+            <g class="ra-pin" data-station="c" style="--c: var(--aqi-green)" transform="translate(720 186)"><line y1="-52" y2="-8"/><circle class="ra-pin__ring" r="7"/><circle class="ra-pin__dot" r="7"/></g>
           </g>
 
           <!-- 住家 -->
@@ -337,22 +342,38 @@
             <g transform="translate(830 158)"><rect x="-2" y="0" width="4" height="18"/><circle r="12"/></g>
           </g>
 
-          <!-- 騎機車的通勤者 -->
+          <!-- 排氣的煙，由 JS 在機車尾端生成 -->
+          <g class="ra-puffs"></g>
+
+          <!-- 騎機車的通勤者。
+               外層 g 的 transform 交給 JS 沿路線移動（靜態版就停在這個位置），
+               內層 .ra-rider__inner 給 CSS 做騎車時的上下顛簸，兩者分開才不會互相覆蓋。
+               機車的著地點是兩輪中間、輪子底部：區域座標 (27, 49)。 -->
           <g class="ra-rider" transform="translate(218 150)">
-            <circle class="ra-rider__wheel" cx="0" cy="38" r="11"/>
-            <circle class="ra-rider__wheel" cx="54" cy="38" r="11"/>
-            <path class="ra-rider__bike" d="M-6,30 C-4,18 14,16 26,20 L44,22 C52,22 60,28 62,36 L8,36 C4,36 -6,36 -6,30 Z"/>
-            <path class="ra-rider__front" d="M44,22 L50,4 L58,4"/>
-            <path class="ra-rider__body" d="M22,20 C20,8 24,-2 32,-4 C38,-5 42,2 46,8 L50,6"/>
-            <path class="ra-rider__bag" d="M12,-2 h14 v18 h-14 z"/>
-            <circle class="ra-rider__helmet" cx="32" cy="-14" r="9"/>
+            <g class="ra-rider__inner">
+              <circle class="ra-rider__wheel" cx="0" cy="38" r="11"/>
+              <circle class="ra-rider__wheel" cx="54" cy="38" r="11"/>
+              <path class="ra-rider__spoke" d="M-6,38 h12 M0,32 v12"/>
+              <path class="ra-rider__spoke" d="M48,38 h12 M54,32 v12"/>
+              <path class="ra-rider__bike" d="M-6,30 C-4,18 14,16 26,20 L44,22 C52,22 60,28 62,36 L8,36 C4,36 -6,36 -6,30 Z"/>
+              <path class="ra-rider__front" d="M44,22 L50,4 L58,4"/>
+              <path class="ra-rider__body" d="M22,20 C20,8 24,-2 32,-4 C38,-5 42,2 46,8 L50,6"/>
+              <path class="ra-rider__bag" d="M12,-2 h14 v18 h-14 z"/>
+              <circle class="ra-rider__helmet" cx="32" cy="-14" r="9"/>
+            </g>
           </g>
 
           <!-- 地點標籤 -->
           <g class="ra-label" transform="translate(96 72)"><rect x="-40" y="-16" width="80" height="30" rx="15"/><text y="5">住家</text></g>
           <g class="ra-label" transform="translate(910 20)"><rect x="-44" y="-16" width="88" height="30" rx="15"/><text y="5">辦公室</text></g>
         </svg>
-        <figcaption>示意：同一條通勤路線上，不同監測點的空氣品質可能大不相同。</figcaption>
+        <figcaption>
+          <span>示意：同一條通勤路線上，不同監測點的空氣品質可能大不相同。</span>
+          <button type="button" class="dz-replay" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+            再騎一次
+          </button>
+        </figcaption>
       </figure>
 
       <!-- 機車與捷運對照
