@@ -16,15 +16,18 @@
 ```
 btnet_web/
 ├── index.html          活動主頁（單頁式）
+├── digital.html        白皮書數位專區（主張、數字牆、Ch1 路徑、Ch2 六都地圖）
 ├── privacy.html        隱私權與 Cookie 說明
 ├── 404.html            找不到頁面（樣式內嵌，不依賴外部 CSS）
 ├── .nojekyll           告訴 GitHub Pages 不要跑 Jekyll 處理
 ├── css/
 │   ├── style.css       全站樣式，設計 token 集中在 :root
-│   └── hero.css        主視覺的圖層、遮罩與動畫
+│   ├── hero.css        主視覺的圖層、遮罩與動畫（兩頁共用）
+│   └── digital.css     數位專區專用樣式，class 一律 dz- 開頭
 ├── js/
 │   ├── main.js         導覽、卡片展開、數字動畫、加入行事曆
-│   └── animations.js   圖層視差、隨機加號、動畫暫停控制
+│   ├── animations.js   圖層視差、隨機加號、動畫暫停控制（兩頁共用）
+│   └── digital.js      數位專區的導覽與六都地圖點選；六都文案在檔案開頭的 CITIES
 ├── assets/
 │   ├── org-*.png       四個單位的 logo（設計提供的透明 PNG）
 │   ├── fx-*.png        雲＋閃電、漩渦的去背素材
@@ -33,7 +36,8 @@ btnet_web/
 │   └── whitepaper.pdf  白皮書全文（尚未提供）
 ├── tools/
 │   ├── build-single.py   打包成可直接雙擊開啟的 preview.html
-│   └── build-artifact.py 打包成發布私人預覽連結用的 artifact-preview.html
+│   ├── build-artifact.py 打包成發布私人預覽連結用的 artifact-preview.html
+│   └── build-map.py      重新產生 digital.html 裡的台灣縣市輪廓（g0v twgeojson）
 ├── 底圖.jpg            原始主視覺（保留備份，網頁實際引用 assets/kv.jpg）
 ├── README.md           本文件
 └── ARCHITECTURE.md     技術架構規劃

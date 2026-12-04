@@ -1,0 +1,607 @@
+/* ==========================================================================
+   白皮書數位專區（digital.html）
+   沿用 style.css 的設計 token、導覽列、按鈕，以及 hero.css 的主視覺。
+   這支只放數位專區特有的區塊，class 一律以 dz- 開頭，避免和活動頁打架。
+
+   目前是平面版：翻字卡、騎機車出門等動畫之後再加。
+   ========================================================================== */
+
+:root {
+  /* 六都三種型態 */
+  --dz-traffic:   #E0453F;   /* 交通擴散型 */
+  --dz-mixed:     #E8A33D;   /* 工業通勤混合型 */
+  --dz-transport: #3A97A0;   /* 工業傳輸型 */
+
+  /* AQI 燈號（依環境部分級色，略降飽和度以配合版面） */
+  --aqi-green:  #5BB85D;
+  --aqi-yellow: #F2C230;
+  --aqi-orange: #F08A24;
+}
+
+/* ---------- 導覽列品牌 ---------- */
+.dz-brand__name {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  color: #6B6E73;
+}
+.dz-brand__name em { font-style: normal; color: var(--red); }
+
+.dz-icon-dl {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* 主視覺底部不接資訊條，讓下一段直接接上 */
+.dz-hero { padding-bottom: 0; }
+
+/* ---------- 共用：心電圖裝飾線 ---------- */
+.dz-ecg {
+  flex: none;
+  fill: none;
+  stroke: var(--red-bright);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+/* ---------- 共用：段落標題 ---------- */
+.dz-section { padding: 88px 0; position: relative; }
+
+.dz-head { text-align: center; margin-bottom: 44px; }
+.dz-head__title {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  font-size: clamp(26px, 3.4vw, 40px);
+  font-weight: 900;
+  line-height: 1.35;
+  color: #4A4B4F;
+}
+.dz-head__title em { font-style: normal; color: var(--red); }
+.dz-head__title > span { text-wrap: balance; }   /* 換行時不要剩一個字掉到下一行 */
+.dz-head__lead { text-wrap: pretty; }
+.dz-keep { display: inline-block; }              /* 斷行只能落在詞組之間 */
+.dz-head__title .dz-ecg { width: clamp(56px, 9vw, 130px); height: 32px; }
+.dz-head__lead {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.dz-chip {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.dz-source {
+  margin-top: 26px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   1 主張
+   ========================================================================== */
+.dz-slogan {
+  padding: 84px 0 40px;
+  background: linear-gradient(180deg, #FFFBF7 0%, #FDF1F0 100%);
+}
+.dz-slogan__text {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(12px, 3vw, 36px);
+}
+.dz-slogan__text .dz-ecg { width: clamp(60px, 13vw, 170px); height: 40px; }
+.dz-slogan__lines {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: clamp(26px, 4.2vw, 48px);
+  font-weight: 900;
+  font-style: italic;   /* Noto Sans TC 沒有斜體字面，瀏覽器會用合成斜體，示意稿就是這個效果 */
+  line-height: 1.45;
+  letter-spacing: .04em;
+  color: #4A4B4F;
+}
+.dz-slogan__lines em { font-style: italic; color: var(--red); }
+
+/* ==========================================================================
+   2 導言
+   ========================================================================== */
+.dz-intro {
+  padding: 36px 0 84px;
+  text-align: center;
+  background: linear-gradient(180deg, #FDF1F0 0%, #FFFFFF 100%);
+}
+.dz-intro__title {
+  font-size: clamp(19px, 2.3vw, 26px);
+  font-weight: 900;
+  line-height: 1.6;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.dz-intro p { font-size: clamp(15.5px, 1.6vw, 18px); color: var(--ink-2); line-height: 1.95; }
+.dz-intro strong { color: var(--red-deep); font-weight: 700; }
+
+/* ==========================================================================
+   3 三大關鍵密碼
+   ========================================================================== */
+.dz-numbers {
+  background:
+    radial-gradient(800px 360px at 10% 0%, rgba(242, 201, 206, .35), transparent 65%),
+    radial-gradient(700px 360px at 95% 100%, rgba(143, 188, 203, .16), transparent 65%),
+    #fff;
+}
+
+.dz-codes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.4vw, 28px);
+}
+.dz-code {
+  display: flex; flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+/* 正面：icon + 數字（之後翻字卡時，這一面先出現） */
+.dz-code__front {
+  padding: 32px 20px 22px;
+  text-align: center;
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--pink-100) 100%);
+}
+.dz-code__icon {
+  display: inline-grid; place-items: center;
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: var(--pink-200);
+  margin-bottom: 12px;
+}
+.dz-code__icon svg {
+  width: 32px; height: 32px;
+  fill: none; stroke: var(--red); stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.dz-code__num {
+  font-size: clamp(42px, 5vw, 62px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.dz-code__num small { font-size: .5em; font-weight: 900; margin-left: .04em; }
+
+/* 背面：數字代表的意思（翻字卡時是翻過來那一面） */
+.dz-code__back {
+  flex: 1;
+  padding: 20px 26px 28px;
+  border-top: 1px dashed var(--pink-300);
+  text-align: center;
+}
+.dz-code__back h3 { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.dz-code__back p  { font-size: 15px; line-height: 1.85; color: var(--ink-2); }
+
+/* ==========================================================================
+   4 Ch1 暴露跟著你的路徑走
+   ========================================================================== */
+.dz-route {
+  background:
+    radial-gradient(900px 420px at 50% 0%, rgba(242, 201, 206, .40), transparent 70%),
+    var(--pink-100);
+}
+
+/* 插畫路線圖：上方是測站卡片，下方是 SVG 插畫，兩者用同一組 x 百分比對齊 */
+.dz-map-route {
+  margin: 0;
+  background: #fff;
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 28px clamp(14px, 3vw, 36px) 18px;
+}
+.dz-stations {
+  position: relative;
+  height: 118px;
+}
+.dz-station {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "dot name" "dot aqi" "tag tag";
+  align-items: center;
+  column-gap: 8px;
+  padding: 10px 14px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+.dz-station__dot {
+  grid-area: dot;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent);
+}
+.dz-station__name { grid-area: name; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.dz-station__aqi  { grid-area: aqi; font-size: 18px; font-weight: 900; line-height: 1.25; color: var(--ink); }
+.dz-station__tag {
+  grid-area: tag;
+  justify-self: center;
+  margin-top: 6px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 12.5px; font-weight: 700;
+  background: color-mix(in srgb, var(--c) 20%, #fff);
+  color: color-mix(in srgb, var(--c) 55%, #3a2a20);
+}
+.dz-station--yellow { --c: var(--aqi-yellow); }
+.dz-station--orange { --c: var(--aqi-orange); }
+.dz-station--green  { --c: var(--aqi-green); }
+
+.dz-route-art { display: block; width: 100%; height: auto; margin-top: -6px; }
+.dz-map-route figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 插畫配色 */
+.ra-city rect   { fill: #DCE9EE; }
+.ra-metro rect  { fill: #C9D6DC; }
+.ra-metro .ra-metro__car { fill: #fff; stroke: #9DB6C0; stroke-width: 2; }
+.ra-metro__win  { fill: #9CCAD6; }
+.ra-path {
+  fill: none;
+  stroke: var(--red-bright);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 11;
+}
+.ra-pins line   { stroke: #C9BDBE; stroke-width: 2; stroke-dasharray: 3 4; }
+.ra-pins circle { stroke: #fff; stroke-width: 3; }
+.ra-pin--yellow { fill: var(--aqi-yellow); }
+.ra-pin--orange { fill: var(--aqi-orange); }
+.ra-pin--green  { fill: var(--aqi-green); }
+.ra-home__roof  { fill: var(--red-bright); }
+.ra-home__wall  { fill: #FFF4E8; stroke: #E9D7C2; stroke-width: 2; }
+.ra-home__door  { fill: #C98B5E; }
+.ra-home__win   { fill: #9CCAD6; }
+.ra-office__body { fill: #8FC3D6; }
+.ra-office__win  { fill: #E8F5F9; }
+.ra-office__door { fill: #5C8FA3; }
+.ra-trees circle { fill: #8CCB8F; }
+.ra-trees rect   { fill: #A77B5A; }
+.ra-rider__wheel  { fill: #4A4B4F; stroke: #fff; stroke-width: 3; }
+.ra-rider__bike   { fill: var(--red-bright); }
+.ra-rider__front  { fill: none; stroke: #4A4B4F; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ra-rider__body   { fill: none; stroke: #5C6F7B; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ra-rider__bag    { fill: #4A4B4F; }
+.ra-rider__helmet { fill: var(--red); }
+.ra-label rect { fill: var(--red); }
+.ra-label text {
+  fill: #fff;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  letter-spacing: .1em;
+}
+
+/* 機車與捷運對照 */
+.dz-modes {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.1fr;
+  gap: clamp(16px, 2.4vw, 28px);
+  margin-top: 30px;
+  align-items: stretch;
+}
+.dz-modes__intro { align-self: center; padding-right: 8px; }
+.dz-modes__title {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 19px; font-weight: 900; line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.dz-modes__title svg {
+  width: 30px; height: 30px; flex: none; margin-top: 2px;
+  fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round;
+}
+.dz-modes__intro p:not(.dz-modes__title) { font-size: 15px; color: var(--ink-2); line-height: 1.9; }
+
+.dz-mode {
+  --c: var(--red);
+  position: relative;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 34px 24px 24px;
+  text-align: center;
+}
+.dz-mode--metro { --c: var(--dz-transport); }
+.dz-mode__tag {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  padding: 4px 22px;
+  border-radius: 999px;
+  background: var(--c);
+  color: #fff;
+  font-size: 15px; font-weight: 700; letter-spacing: .14em;
+  white-space: nowrap;
+}
+.dz-mode__art {
+  height: 92px;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 9%, #fff);
+  margin-bottom: 14px;
+}
+.dz-mode__art svg {
+  width: 110px; height: 74px;
+  fill: none; stroke: var(--c); stroke-width: 3.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.dz-mode__label { font-size: 13px; color: var(--muted); }
+.dz-mode__value { font-size: 26px; font-weight: 900; color: var(--c); line-height: 1.4; margin-bottom: 10px; }
+.dz-mode__desc  { font-size: 14px; color: var(--ink-2); line-height: 1.8; margin-top: 12px; }
+
+.dz-meter {
+  height: 12px;
+  border-radius: 999px;
+  background: #EEE8E8;
+  overflow: hidden;
+}
+.dz-meter span {
+  display: block;
+  width: var(--v);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--aqi-green), var(--aqi-yellow) 45%, var(--c));
+}
+
+/* ==========================================================================
+   4 Ch2 六都互動地圖
+   ========================================================================== */
+.dz-cities {
+  background:
+    radial-gradient(800px 400px at 0% 20%, rgba(242, 201, 206, .38), transparent 65%),
+    radial-gradient(700px 380px at 100% 100%, rgba(143, 188, 203, .18), transparent 65%),
+    #fff;
+}
+
+.dz-cities__grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(220px, .8fr) minmax(280px, 1fr);
+  grid-template-areas: "map types panel";
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+}
+
+/* 地圖 */
+.dz-tw { grid-area: map; position: relative; max-width: 420px; justify-self: center; width: 100%; }
+.dz-tw__svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.dz-county {
+  fill: #E9E4E4;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.dz-county--traffic,
+.dz-county--mixed,
+.dz-county--transport {
+  cursor: pointer;
+  transition: opacity .2s, filter .2s;
+}
+.dz-county--traffic   { fill: color-mix(in srgb, var(--dz-traffic) 55%, #fff); }
+.dz-county--mixed     { fill: color-mix(in srgb, var(--dz-mixed) 60%, #fff); }
+.dz-county--transport { fill: color-mix(in srgb, var(--dz-transport) 50%, #fff); }
+.dz-county--traffic.is-active   { fill: var(--dz-traffic); }
+.dz-county--mixed.is-active     { fill: var(--dz-mixed); }
+.dz-county--transport.is-active { fill: var(--dz-transport); }
+.dz-county[data-city]:hover { filter: brightness(.94); }
+
+.dz-tw__marks line   { stroke: #9A9396; stroke-width: 1.3; }
+.dz-tw__marks circle { fill: #fff; stroke: #6B6E73; stroke-width: 2.4; }
+.dz-tw__marks g.is-active circle { fill: var(--red); stroke: #fff; }
+
+/* 城市標籤：--lx / --ly 是 SVG viewBox 座標，換算成相對於地圖框的百分比。
+   viewBox 是 -70 -10 500 740，改 viewBox 時這裡要一起改。 */
+.dz-tw__pins { position: absolute; inset: 0; pointer-events: none; }
+.dz-pin {
+  --c: var(--dz-traffic);
+  position: absolute;
+  left: calc((var(--lx) + 70) / 500 * 100%);
+  top:  calc((var(--ly) + 10) / 740 * 100%);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  padding: 3px 13px;
+  border: 2px solid var(--c);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--c);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(43, 39, 41, .10);
+  transition: background .2s, color .2s, transform .2s;
+}
+.dz-pin--mixed     { --c: #D48A1E; }
+.dz-pin--transport { --c: var(--dz-transport); }
+.dz-pin:hover { transform: translate(-50%, -50%) scale(1.06); }
+.dz-pin.is-active { background: var(--c); color: #fff; }
+
+/* 三種型態 */
+.dz-types { grid-area: types; display: grid; gap: 16px; }
+.dz-type {
+  --c: var(--dz-traffic);
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.dz-type--mixed     { --c: #D48A1E; }
+.dz-type--transport { --c: var(--dz-transport); }
+.dz-type__art {
+  flex: none;
+  width: 72px; height: 54px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 10%, #fff);
+}
+.dz-type__art svg { width: 60px; height: 42px; fill: color-mix(in srgb, var(--c) 35%, #fff); }
+.dz-type__art .fill { fill: var(--c); }
+.dz-type__art .line { fill: none; stroke: var(--c); stroke-width: 3.4; stroke-linecap: round; }
+.dz-type__art circle { fill: #4A4B4F; }
+.dz-type__text { display: flex; flex-direction: column; }
+.dz-type__text strong {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 12px;
+  border-radius: 999px;
+  background: var(--c);
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: .06em;
+}
+.dz-type__text small { margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
+
+/* 城市說明 */
+.dz-panel {
+  --c: var(--dz-traffic);
+  grid-area: panel;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 28px 28px 30px;
+  border-top: 6px solid var(--c);
+}
+.dz-panel--mixed     { --c: #D48A1E; }
+.dz-panel--transport { --c: var(--dz-transport); }
+.dz-panel__city { font-size: 26px; font-weight: 900; color: var(--ink); line-height: 1.3; }
+.dz-panel__type {
+  margin: 10px 0 18px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  color: color-mix(in srgb, var(--c) 80%, #000);
+  font-size: 16px;
+  font-weight: 700;
+}
+.dz-panel__row {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.dz-panel__icon {
+  width: 34px; height: 34px; flex: none; margin-top: 4px;
+  fill: none; stroke: var(--dz-transport); stroke-width: 1.9; stroke-linecap: round;
+}
+.dz-panel__label { font-size: 14px; color: var(--ink-2); }
+.dz-panel__temp  { font-size: 20px; font-weight: 700; color: var(--dz-transport); line-height: 1.3; }
+.dz-panel__temp strong { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dz-panel__note  { font-size: 13px; color: var(--muted); }
+.dz-panel__summary { margin-top: 16px; font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+
+/* ==========================================================================
+   頁尾
+   ========================================================================== */
+.dz-footer {
+  background: linear-gradient(140deg, #A8202C 0%, #7C1524 100%);
+  color: rgba(255, 255, 255, .85);
+  padding: 40px 0;
+}
+.dz-footer__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.dz-footer__title { color: #fff; font-size: 17px; font-weight: 700; }
+.dz-footer__sub { font-size: 14px; color: var(--pink-300); letter-spacing: .06em; }
+.dz-footer__links { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.dz-footer__links a:not(.btn) { color: rgba(255, 255, 255, .75); font-size: 14px; }
+.dz-footer__links a:not(.btn):hover { color: #fff; }
+
+/* ==========================================================================
+   RWD
+   ========================================================================== */
+.dz-br-md { display: inline; }
+
+@media (max-width: 1024px) {
+  .dz-cities__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "map panel" "types types";
+  }
+  .dz-types { grid-template-columns: repeat(3, 1fr); }
+  .dz-type { flex-direction: column; text-align: center; }
+  .dz-type__text strong { align-self: center; }
+
+  .dz-modes { grid-template-columns: 1fr 1fr; }
+  .dz-modes__intro { grid-column: 1 / -1; padding-right: 0; }
+}
+
+@media (max-width: 860px) {
+  .dz-section { padding: 64px 0; }
+  .dz-br-md { display: none; }
+  .dz-codes { grid-template-columns: 1fr; max-width: 440px; margin-inline: auto; }
+
+  /* 測站卡片在窄螢幕縮小，仍維持跟插畫同一組 x 位置 */
+  .dz-stations { height: 96px; }
+  .dz-station { padding: 7px 9px 9px; column-gap: 6px; border-radius: 12px; }
+  .dz-station__dot { width: 14px; height: 14px; box-shadow: none; }
+  .dz-station__name { font-size: 10.5px; }
+  .dz-station__aqi { font-size: 14px; }
+  .dz-station__tag { font-size: 10.5px; padding: 0 7px; margin-top: 4px; }
+}
+
+@media (max-width: 640px) {
+  .dz-slogan__text .dz-ecg,
+  .dz-head__title .dz-ecg { display: none; }
+
+  .dz-cities__grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "map" "panel" "types";
+  }
+  .dz-tw { max-width: 340px; }
+  .dz-pin { font-size: 12px; padding: 2px 9px; }
+  .dz-types { grid-template-columns: 1fr; }
+  .dz-type { flex-direction: row; text-align: left; }
+  .dz-type__text strong { align-self: flex-start; }
+
+  .dz-modes { grid-template-columns: 1fr; gap: 30px; }
+
+  /* 手機上三張測站卡片疊不下，改成一般的三欄排列，不再對齊插畫上的 x 位置；
+     「對敏感族群不健康」這種長標籤允許換行 */
+  .dz-stations {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .dz-station {
+    position: static;
+    transform: none;
+    white-space: normal;
+    grid-template-columns: auto 1fr;
+  }
+  .dz-station__tag { text-align: center; line-height: 1.35; }
+  .ra-pins line { display: none; }
+}
