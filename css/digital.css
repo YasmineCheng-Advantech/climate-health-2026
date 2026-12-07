@@ -19,13 +19,23 @@
 }
 
 /* ---------- 導覽列品牌 ---------- */
-.dz-brand__name {
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: .14em;
-  color: #6B6E73;
+/* 保誠人壽的 logo 是直式（人像在上、字在下），塞進原本 68px 的導覽列，
+   底下「保誠人壽」四個字只剩 11px 左右。數位專區的導覽列加高到 76px，
+   logo 給 58px，字才看得清楚。這支 CSS 只有 digital.html 載入，改 :root 不影響活動頁。 */
+:root { --nav-h: 76px; }
+.dz-brand__logo {
+  display: block;
+  height: 58px;
+  width: auto;
 }
-.dz-brand__name em { font-style: normal; color: var(--red); }
+
+/* 選單名稱跟各段標題一致，有兩個比較長，不能折成兩行 */
+.digital .nav__menu a { white-space: nowrap; }
+/* 861～960px 還是橫排選單，但寬度不夠放 15px 字＋26px 間距，收小一點 */
+@media (min-width: 861px) and (max-width: 960px) {
+  .digital .nav__menu { gap: 16px; }
+  .digital .nav__menu a { font-size: 14px; }
+}
 
 .dz-icon-dl {
   width: 16px; height: 16px;
@@ -35,6 +45,55 @@
 
 /* 主視覺底部不接資訊條，讓下一段直接接上 */
 .dz-hero { padding-bottom: 0; }
+
+/* ---------- 主視覺標題 ----------
+   兩行主標是從 KV 原稿裁出的字圖，這裡只決定它們多寬；
+   比例照封面：標題幾乎撐滿右半欄，副標約是主標字高的三分之一。
+   只動 .dz-hero 底下的元素，活動頁（index.html）共用 hero.css 不受影響。 */
+.dz-hero .hero__title {
+  width: min(92%, 560px);
+  gap: 0;
+}
+.dz-hero .hero__line,
+.dz-hero .hero__line img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* 封面上兩行之間空了大約 0.65 個字高，心電圖就放在這段空白裡 */
+.dz-hero .hero__ecg {
+  max-width: none;
+  height: clamp(22px, 2.6vw, 38px);
+  margin: clamp(2px, .4vw, 6px) 0;
+}
+/* 副標照封面：紅字、字距拉開、底下襯一條淡粉的底，兩側直線是灰色 */
+.dz-hero .hero__eyebrow {
+  /* 跟著標題寬度走：封面上副標字高約是主標的 1/3，整條副標跟主標差不多寬 */
+  font-size: clamp(12px, 2vw - 1px, 23px);
+  font-weight: 500;
+  letter-spacing: .18em;
+  margin-bottom: clamp(10px, 1.6vw, 22px);
+  padding: .18em .5em;
+  background: linear-gradient(90deg, rgba(247, 220, 222, .5), rgba(251, 232, 224, .75));
+}
+/* 字距會在最後一個字後面多留一格，左邊補同樣的量，兩條直線才會對稱 */
+.dz-hero .hero__eyebrow span { padding: 0 .55em 0 .73em; }
+.dz-hero .hero__eyebrow span::before,
+.dz-hero .hero__eyebrow span::after { background: #65727A; }
+
+@media (max-width: 900px) {
+  .dz-hero .hero__title { width: min(88%, 440px); }
+  .dz-hero .hero__eyebrow { font-size: clamp(11px, 3.75vw - 1.5px, 18px); }
+}
+@media (max-width: 860px) {
+  /* 手機導覽列回到 68px，不要佔掉太多畫面 */
+  :root { --nav-h: 68px; }
+  .dz-brand__logo { height: 50px; }
+}
+@media (max-width: 560px) {
+  /* 手機版藏掉心電圖，兩行字之間要自己留空 */
+  .dz-hero .hero__title { row-gap: 8px; }
+}
 
 /* ---------- 共用：心電圖裝飾線 ---------- */
 .dz-ecg {
