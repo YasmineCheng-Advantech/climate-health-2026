@@ -161,12 +161,14 @@
   </section>
 
   <!-- ============ 3 三大關鍵密碼（標題待確認） ============
-       翻字卡：正面是數字＋icon，背面是數字代表的意思。
-       ・桌機：滑鼠移到卡片上翻面
-       ・手機：點一下翻面，再點一下翻回
-       ・鍵盤：Tab 到卡片按 Enter／Space
+       翻字卡：正面是數字＋一句小字，背面是數字代表的意思，加一顆按鈕跳到對應的章節。
+       文字依 2026/12/11 線上專區設計說明的「建議第一層小字／建議第二層」，順序也照說明調整。
+       ・桌機：滑鼠移到卡片上翻面，背面的按鈕直接點
+       ・手機：點一下翻面；翻面後點按鈕跳過去，點其他地方翻回
+       ・鍵盤：Tab 到卡片按 Enter／Space 翻面，再 Tab 到按鈕（按鈕拿到焦點時卡片也會自己翻面）
        ・捲到這一區時，三張卡依序像翻牌一樣翻進來
-       沒有 JS 時不翻轉，正反兩面上下並排、內容完整可讀。 -->
+       沒有 JS 時不翻轉，正反兩面上下並排、內容完整可讀。
+       按鈕放在翻轉層外面：翻轉層有 3D transform，裡面的東西疊不到整張卡那顆透明按鈕的上面。 -->
   <section class="dz-section dz-numbers" id="numbers">
     <div class="container">
       <header class="dz-head">
@@ -186,59 +188,62 @@
                 <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>
               </span>
               <p class="dz-code__num">11<small>月</small>–1<small>月</small></p>
+              <p class="dz-code__cap">心血管急診的高峰月份</p>
               <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
             </div>
             <div class="dz-code__back">
               <p class="dz-code__tag" aria-hidden="true">11月–1月</p>
-              <h3>六都心血管急診高峰</h3>
-              <p>以逐日急診資料來看，六都心血管急診的高峰，多集中在每年 11 月至隔年 1 月。</p>
-              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下翻回</span></p>
+              <p class="dz-code__msg">六都的心血管急診，高峰不在夏天，在冬天。</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點按鈕前往，點其他地方翻回</span></p>
             </div>
           </div>
           <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「11月到1月」的說明"></button>
+          <a class="dz-code__go" href="#winter">看第 2 章<svg class="dz-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0l-5-5m5 5l-5 5"/></svg></a>
         </li>
         <li class="dz-code" style="--i: 1">
-          <div class="dz-code__inner">
-            <div class="dz-code__front">
-              <span class="dz-code__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8.5"/><path d="M12 8v4.5l3 2"/><path d="M9.5 2.5h5"/></svg>
-              </span>
-              <p class="dz-code__num">37<small>%</small></p>
-              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
-            </div>
-            <div class="dz-code__back">
-              <p class="dz-code__tag" aria-hidden="true">37%</p>
-              <h3>「沒空注意」是最大阻礙</h3>
-              <p>未採取防護行動的受訪者中，37.0% 的主因是「平時生活沒空注意」。</p>
-              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下翻回</span></p>
-            </div>
-          </div>
-          <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「37%」的說明"></button>
-        </li>
-        <li class="dz-code" style="--i: 2">
           <div class="dz-code__inner">
             <div class="dz-code__front">
               <span class="dz-code__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.8"/><circle cx="18" cy="17" r="2.8"/><path d="M8.8 17h6.4l2-6.5h-3.6M15 6.5h2.2l.8 4"/><path d="M4 12.5h5.5l1.5 4.5"/></svg>
               </span>
               <p class="dz-code__num">48.6<small>%</small></p>
+              <p class="dz-code__cap">受訪者以機車通勤</p>
               <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
             </div>
             <div class="dz-code__back">
               <p class="dz-code__tag" aria-hidden="true">48.6%</p>
-              <h3>近半數靠機車通勤</h3>
-              <p>48.6% 受訪者以機車作為主要通勤工具，每天直接暴露在路上的排氣與冷風中。</p>
-              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下翻回</span></p>
+              <p class="dz-code__msg">近半數受訪者騎機車通勤，沒有遮蔽，吸進什麼空氣，跟著路線走。</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點按鈕前往，點其他地方翻回</span></p>
             </div>
           </div>
           <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「48.6%」的說明"></button>
+          <a class="dz-code__go" href="#route">看第 1 章<svg class="dz-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0l-5-5m5 5l-5 5"/></svg></a>
+        </li>
+        <li class="dz-code" style="--i: 2">
+          <div class="dz-code__inner">
+            <div class="dz-code__front">
+              <span class="dz-code__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8.5"/><path d="M12 8v4.5l3 2"/><path d="M9.5 2.5h5"/></svg>
+              </span>
+              <p class="dz-code__num">37<small>%</small></p>
+              <p class="dz-code__cap">沒採取防護的人，說「平時沒空注意」</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點一下看說明</span><span class="dz-hint--hover">移到卡片上看說明</span></p>
+            </div>
+            <div class="dz-code__back">
+              <p class="dz-code__tag" aria-hidden="true">37%</p>
+              <p class="dz-code__msg">沒有做防護的人裡，有 37% 的原因是「平時沒空注意」。</p>
+              <p class="dz-code__hint" aria-hidden="true"><svg class="dz-code__hint-icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span class="dz-hint--touch">點按鈕前往，點其他地方翻回</span></p>
+            </div>
+          </div>
+          <button type="button" class="dz-code__toggle" aria-pressed="false" aria-label="翻面看「37%」的說明"></button>
+          <a class="dz-code__go" href="#knowdo">看第 3 章<svg class="dz-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0l-5-5m5 5l-5 5"/></svg></a>
         </li>
       </ul>
       <p class="dz-source">資料來源：臺師大研究團隊六都心血管急診城市別分析；全國民眾氣候變遷與健康問卷調查（2026，有效樣本 1,512 份）。</p>
     </div>
   </section>
 
-  <!-- ============ 4 Ch1 暴露跟著你的路徑走（標題待確認） ============ -->
+  <!-- ============ 4 第 1 章 暴露跟著你的路徑走（標題待確認） ============ -->
   <section class="dz-section dz-route" id="route">
     <div class="container">
       <header class="dz-head">
@@ -415,7 +420,89 @@
     </div>
   </section>
 
-  <!-- ============ 4 Ch2 六都互動地圖（標題待確認） ============ -->
+  <!-- ============ 5 第 2 章 冬天才是高峰 ============
+       依 2026/12/11 線上專區設計說明「區塊一 CH2」，分三步：
+         ① 猜猜看：12 個月份按鈕，點一個月那顆亮起來
+         ② 給答案：12 根長條從 1 月依序長出來，最後 11、12、1 月轉紅標「高峰」，
+            6～8 月用虛線框起來標「多數人以為是夏天」，讀者猜的那根標「你猜的」
+         ③ 一句說明＋按鈕捲到下面的六都地圖（低溫門檻在那裡，這裡不重複）
+       讀者不點月份、直接捲過題目，答案就自動揭曉（js/digital.js 的 setupWinter）。
+       沒有 JS 時直接顯示答案。
+       手機版：月份按鈕排成 4×3，長條圖改成橫向、月份在左邊。
+
+       ⚠ 長條高度是示意值（--v，0～1），不是真實數據。
+         白皮書第二章的逐月數據拿到後，只要改每根的 --v。 -->
+  <section class="dz-section dz-winter" id="winter">
+    <div class="container">
+      <header class="dz-head">
+        <p class="dz-chip">第 2 章</p>
+        <h2 class="dz-head__title">
+          <svg class="dz-ecg dz-ecg--sm" viewBox="0 0 160 40" aria-hidden="true"><path d="M0,20 H98 L106,10 L114,32 L122,4 L130,26 L136,20 H160"/></svg>
+          <span><span class="dz-keep">心血管急診的高峰，</span><span class="dz-keep">不在夏天，在<em>冬天</em></span></span>
+          <svg class="dz-ecg dz-ecg--sm" viewBox="0 0 160 40" aria-hidden="true"><path d="M0,20 H24 L30,14 L38,36 L46,4 L54,30 L62,20 H160"/></svg>
+        </h2>
+      </header>
+
+      <!-- ① 猜猜看 -->
+      <div class="dz-quiz" id="winterQuiz">
+        <p class="dz-quiz__q" id="winterQ">心血管急診最多的是哪個月？</p>
+        <p class="dz-quiz__hint">點一個月，猜猜看</p>
+        <div class="dz-quiz__months" role="group" aria-labelledby="winterQ">
+          <button type="button" class="dz-month" data-month="1" aria-pressed="false">1月</button>
+          <button type="button" class="dz-month" data-month="2" aria-pressed="false">2月</button>
+          <button type="button" class="dz-month" data-month="3" aria-pressed="false">3月</button>
+          <button type="button" class="dz-month" data-month="4" aria-pressed="false">4月</button>
+          <button type="button" class="dz-month" data-month="5" aria-pressed="false">5月</button>
+          <button type="button" class="dz-month" data-month="6" aria-pressed="false">6月</button>
+          <button type="button" class="dz-month" data-month="7" aria-pressed="false">7月</button>
+          <button type="button" class="dz-month" data-month="8" aria-pressed="false">8月</button>
+          <button type="button" class="dz-month" data-month="9" aria-pressed="false">9月</button>
+          <button type="button" class="dz-month" data-month="10" aria-pressed="false">10月</button>
+          <button type="button" class="dz-month" data-month="11" aria-pressed="false">11月</button>
+          <button type="button" class="dz-month" data-month="12" aria-pressed="false">12月</button>
+        </div>
+      </div>
+
+      <!-- ② 給答案 -->
+      <figure class="dz-peak" id="winterChart">
+        <figcaption class="dz-peak__answer" aria-live="polite">
+          <strong>答案：11 月到隔年 1 月。</strong>
+          <span>23 年急診資料顯示，六都的高峰都落在這三個月。</span>
+        </figcaption>
+        <div class="dz-bars" aria-hidden="true">
+          <div class="dz-bar is-peak" data-month="1" style="--n: 1; --v: 0.90"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">1月</span></div>
+          <div class="dz-bar" data-month="2" style="--n: 2; --v: 0.74"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">2月</span></div>
+          <div class="dz-bar" data-month="3" style="--n: 3; --v: 0.66"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">3月</span></div>
+          <div class="dz-bar" data-month="4" style="--n: 4; --v: 0.58"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">4月</span></div>
+          <div class="dz-bar" data-month="5" style="--n: 5; --v: 0.53"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">5月</span></div>
+          <div class="dz-bar is-summer" data-month="6" style="--n: 6; --v: 0.49"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">6月</span></div>
+          <div class="dz-bar is-summer" data-month="7" style="--n: 7; --v: 0.47"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">7月</span></div>
+          <div class="dz-bar is-summer" data-month="8" style="--n: 8; --v: 0.48"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">8月</span></div>
+          <div class="dz-bar" data-month="9" style="--n: 9; --v: 0.52"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">9月</span></div>
+          <div class="dz-bar" data-month="10" style="--n: 10; --v: 0.60"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">10月</span></div>
+          <div class="dz-bar is-peak" data-month="11" style="--n: 11; --v: 0.80"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">11月</span></div>
+          <div class="dz-bar is-peak" data-month="12" style="--n: 12; --v: 1.00"><span class="dz-bar__plot"><span class="dz-bar__fill"></span><span class="dz-bar__tags"><span class="dz-bar__guess">你猜的</span><span class="dz-bar__flag">高峰</span></span></span><span class="dz-bar__month">12月</span></div>
+          <div class="dz-bars__summer"><span>多數人<em>以為</em>是夏天</span></div>
+          <p class="dz-bars__wait"><span>先猜猜看，答案在這裡揭曉</span></p>
+        </div>
+        <p class="dz-sr">長條圖（示意）：一年 12 個月裡，11 月、12 月與 1 月的心血管急診最多；6 到 8 月的夏天反而較少。</p>
+        <p class="dz-peak__note">長條高度為示意，正式數據待確認</p>
+      </figure>
+
+      <!-- ③ 看你的城市 -->
+      <div class="dz-next">
+        <p class="dz-next__title">不必等寒流。</p>
+        <p class="dz-next__text">看你的城市，一週均溫降到幾度要開始留意？</p>
+        <a class="btn btn--primary dz-next__btn" href="#cities">看我的城市<svg class="dz-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0l-5-5m5 5l-5 5"/></svg></a>
+        <p class="dz-next__tag">50 歲以上更要留意</p>
+        <!-- 註腳：要等客戶確認可以對外這樣說。確認前保留位置、不顯示，確認後拿掉 hidden 即可。 -->
+        <p class="dz-next__foot" hidden>去年的白皮書以每月門診資料分析，今年改看逐日急診資料。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 第 2 章（續）六都互動地圖（標題待確認） ============
+       「冬天才是高峰」的「看我的城市」按鈕會捲到這裡。 -->
   <section class="dz-section dz-cities" id="cities">
     <div class="container">
       <header class="dz-head">
@@ -518,6 +605,106 @@
       </div>
 
       <p class="dz-source">低溫門檻：以各城市自己平常的天氣為基準，一週平均氣溫降到約此溫度時，50 歲以上族群的心血管急診率比平常高約一成；為「開始留意的區間」，不是危險溫度的絕對界線。<br>資料來源：臺師大研究團隊六都分析（本白皮書委託研究）。</p>
+    </div>
+  </section>
+
+  <!-- ============ 7 第 3 章 知道≠做到 ============
+       依 2026/12/11 線上專區設計說明「區塊二 CH3」，同一區塊裡分三拍：
+         ① 知道：三條橫條由上往下長出來；心血管那條是紅色，往右補一段虛線拉到跟呼吸道一樣長，標「落差」
+         ② 做到：長時間戶外通勤者（紅）對其他受訪者（灰），比「減少外出」和「檢視保險保障」
+         ③ 沒空：左右兩座懸崖「知道」「做到」，中間斷開；37% 放大出現，三塊橋板依序落下補起來
+       往下捲時畫面固定、三拍依序換（js/digital.js 的 setupBeats），也可以點下方三個圓點切換。
+       使用者關閉動態效果、沒有 JS、或螢幕太矮時，改成三張並排的卡片（手機上下排），內容相同。
+
+       49.1%（知道）的分母是全部受訪者，37%（沒空）的分母只是「沒採取防護的人」，
+       不能畫在同一條軸上，所以刻意分在第一拍和第三拍。
+       ⚠ 待確認：熱傷害 68.8% 取自設計說明的示意圖；23.2% 屬於哪一組待核對；
+         其他受訪者「減少外出」的比例待補；三塊橋板之後要連到「今天就做的三件事」區塊（尚未製作）。 -->
+  <section class="dz-section dz-gap" id="knowdo">
+    <div class="container">
+      <header class="dz-head">
+        <p class="dz-chip">第 3 章</p>
+        <h2 class="dz-head__title">
+          <svg class="dz-ecg dz-ecg--sm" viewBox="0 0 160 40" aria-hidden="true"><path d="M0,20 H98 L106,10 L114,32 L122,4 L130,26 L136,20 H160"/></svg>
+          <span><span class="dz-keep">知道要小心，</span><span class="dz-keep">跟真的做到，</span><span class="dz-keep">中間隔著一句<em>「沒空」</em></span></span>
+          <svg class="dz-ecg dz-ecg--sm" viewBox="0 0 160 40" aria-hidden="true"><path d="M0,20 H24 L30,14 L38,36 L46,4 L54,30 L62,20 H160"/></svg>
+        </h2>
+      </header>
+
+      <div class="dz-beats" id="beats">
+        <div class="dz-beats__stage">
+          <div class="dz-beats__list">
+
+            <!-- ① 知道 -->
+            <article class="dz-beat dz-beat--know" aria-labelledby="beatTitle1">
+              <p class="dz-beat__step">① 知道</p>
+              <h3 class="dz-beat__title" id="beatTitle1">一半的人，沒把氣候和心臟連在一起</h3>
+              <p class="dz-beat__text">49.1% 的受訪者知道氣候變遷和心血管疾病有關；想到呼吸道疾病的，近八成（78.8%）。</p>
+              <ul class="dz-hbars">
+                  <li class="dz-hbar" style="--v: 78.8; --k: 0"><span class="dz-hbar__label">呼吸道疾病</span><span class="dz-hbar__track"><span class="dz-hbar__fill"></span><span class="dz-hbar__val">78.8%</span></span></li>
+                  <li class="dz-hbar" style="--v: 68.8; --k: 1"><span class="dz-hbar__label">熱傷害</span><span class="dz-hbar__track"><span class="dz-hbar__fill"></span><span class="dz-hbar__val">68.8%</span></span></li>
+                  <li class="dz-hbar dz-hbar--key" style="--v: 49.1; --k: 2; --gap: 78.8"><span class="dz-hbar__label">心血管疾病</span><span class="dz-hbar__track"><span class="dz-hbar__fill"><span class="dz-hbar__val">49.1%</span></span><span class="dz-hbar__gap">落差</span></span></li>
+              </ul>
+              <p class="dz-beat__note">受訪者認為和氣候變遷有關的疾病</p>
+            </article>
+
+            <!-- ② 做到 -->
+            <article class="dz-beat dz-beat--do" aria-labelledby="beatTitle2">
+              <p class="dz-beat__step">② 做到</p>
+              <h3 class="dz-beat__title" id="beatTitle2">最該少出門的人，最沒辦法少出門</h3>
+              <div class="dz-hgroup">
+                <p class="dz-hgroup__name">減少外出</p>
+                <ul class="dz-hbars dz-hbars--half">
+                  <li class="dz-hbar dz-hbar--out" style="--v: 23.2; --k: 0"><span class="dz-hbar__label">長時間<wbr>戶外通勤者</span><span class="dz-hbar__track"><span class="dz-hbar__fill"></span><span class="dz-hbar__val">23.2%<span class="dz-flag">待核對</span></span></span></li>
+                  <li class="dz-hbar dz-hbar--tbd dz-hbar--rest" style="--k: 1"><span class="dz-hbar__label">其他受訪者</span><span class="dz-hbar__track"><span class="dz-hbar__tbd">數字待補</span></span></li>
+                </ul>
+              </div>
+              <div class="dz-hgroup">
+                <p class="dz-hgroup__name">檢視保險保障</p>
+                <ul class="dz-hbars dz-hbars--half">
+                  <li class="dz-hbar dz-hbar--out" style="--v: 34.3; --k: 2"><span class="dz-hbar__label">長時間<wbr>戶外通勤者</span><span class="dz-hbar__track"><span class="dz-hbar__fill"></span><span class="dz-hbar__val">34.3%</span></span></li>
+                  <li class="dz-hbar dz-hbar--rest" style="--v: 24.8; --k: 3"><span class="dz-hbar__label">其他受訪者</span><span class="dz-hbar__track"><span class="dz-hbar__fill"></span><span class="dz-hbar__val">24.8%</span></span></li>
+                </ul>
+              </div>
+              <p class="dz-beat__note">各組有採取這項行動的比例</p>
+            </article>
+
+            <!-- ③ 沒空
+                 三塊橋板的文字取自設計說明的示意圖；之後要連到「今天就做的三件事」區塊，
+                 那一區做好之後把 .dz-plank 改成 <a href="#…">。 -->
+            <article class="dz-beat dz-beat--gap" aria-labelledby="beatTitle3">
+              <p class="dz-beat__step">③ 沒空</p>
+              <h3 class="dz-beat__title" id="beatTitle3">中間隔著一句「沒空」</h3>
+              <p class="dz-bridge__big"><strong>37<small>%</small></strong><span>平時沒空注意</span><small>（沒採取防護的人當中）</small></p>
+              <div class="dz-bridge">
+                <span class="dz-cliff dz-cliff--l">知道</span>
+                <div class="dz-bridge__gap">
+                  <div class="dz-bridge__planks" aria-hidden="true">
+                    <span class="dz-plank" style="--k: 0">①</span>
+                    <span class="dz-plank" style="--k: 1">②</span>
+                    <span class="dz-plank" style="--k: 2">③</span>
+                  </div>
+                  <ol class="dz-bridge__list">
+                    <li style="--k: 0"><span aria-hidden="true">①</span>設定一次通知</li>
+                    <li style="--k: 1"><span aria-hidden="true">②</span>工作地加入常用地點</li>
+                    <li style="--k: 2"><span aria-hidden="true">③</span>冬夜室溫保持 18°C 以上</li>
+                  </ol>
+                </div>
+                <span class="dz-cliff dz-cliff--r">做到</span>
+              </div>
+              <p class="dz-beat__text">沒採取防護的人裡，37% 說「平時沒空注意」。所以我們把它縮小成三件一次就能做完的事。</p>
+            </article>
+
+          </div>
+          <div class="dz-beats__dots">
+            <button type="button" class="dz-dot" data-go="0" aria-label="第一拍：知道"></button>
+            <button type="button" class="dz-dot" data-go="1" aria-label="第二拍：做到"></button>
+            <button type="button" class="dz-dot" data-go="2" aria-label="第三拍：沒空"></button>
+          </div>
+        </div>
+      </div>
+
+      <p class="dz-source">資料來源：全國民眾氣候變遷與健康問卷調查（2026，有效樣本 1,512 份）。</p>
     </div>
   </section>
 

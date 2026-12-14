@@ -1,6 +1,7 @@
 /* =============================================================
    白皮書數位專區（digital.html）— 前端互動
-   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、Ch1 騎機車出門、Ch2 六都地圖（點選與動畫）。
+   導覽列、目前區塊高亮、三大關鍵密碼翻字卡、第 1 章騎機車出門、
+   第 2 章冬天才是高峰（猜月份＋長條圖）、六都地圖（點選與動畫）、第 3 章知道≠做到（三拍）。
    主視覺的動態沿用 js/animations.js。
    ============================================================= */
 (function () {
@@ -122,6 +123,150 @@
   }
 
   setupRide();
+  setupWinter();
+  setupBeats();
+
+  /* ---------- 第 2 章 冬天才是高峰 ----------
+     點月份：那顆按鈕亮起來，捲到長條圖並揭曉答案，那個月的長條標「你猜的」。
+     不點、直接往下捲：月份按鈕整排捲出畫面上方時自動揭曉，讀者不必一定要猜。
+     揭曉分兩段：長條從 1 月依序長出來（.is-growing），長完才把高峰轉紅、
+     標上標籤、框出夏天（.is-revealed）。沒有 JS 時 HTML 本身就是揭曉後的樣子。 */
+  function setupWinter() {
+    var chart = document.getElementById('winterChart');
+    var quiz = document.getElementById('winterQuiz');
+    if (!chart || !quiz) return;
+    var row = quiz.querySelector('.dz-quiz__months');
+    var buttons = quiz.querySelectorAll('.dz-month');
+    var bars = chart.querySelectorAll('.dz-bar');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var GROW_MS = reduce ? 0 : 11 * 90 + 600;   // 最後一根（12 月）長完的時間，跟 CSS 的延遲對應
+    var revealed = false;
+
+    chart.classList.add('is-armed');
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      chart.classList.add('is-growing');
+      setTimeout(function () { chart.classList.add('is-revealed'); }, GROW_MS);
+    }
+
+    quiz.addEventListener('click', function (e) {
+      var btn = e.target.closest('.dz-month');
+      if (!btn) return;
+      var month = btn.getAttribute('data-month');
+      Array.prototype.forEach.call(buttons, function (b) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      Array.prototype.forEach.call(bars, function (bar) {
+        if (bar.getAttribute('data-month') === month) bar.classList.add('is-guess');
+        else bar.classList.remove('is-guess');
+      });
+      if (revealed) return;
+      // 長條圖沒有整個在畫面裡就先捲過去，讀者才看得到長條長出來
+      var r = chart.getBoundingClientRect();
+      var navH = nav ? nav.offsetHeight : 0;
+      if (r.top < navH || r.bottom > window.innerHeight) {
+        chart.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      }
+      setTimeout(reveal, reduce ? 0 : 350);
+    });
+
+    if (!row || !('IntersectionObserver' in window)) { reveal(); return; }
+    var navTop = nav ? nav.offsetHeight : 0;
+    var passObserver = new IntersectionObserver(function (entries) {
+      var en = entries[0];
+      var top = en.rootBounds ? en.rootBounds.top : navTop;
+      if (!en.isIntersecting && en.boundingClientRect.bottom <= top + 1) {
+        passObserver.disconnect();
+        reveal();
+      }
+    }, { rootMargin: '-' + navTop + 'px 0px 0px 0px' });
+    passObserver.observe(row);
+  }
+
+  /* ---------- 第 3 章 知道≠做到：三拍 ----------
+     .dz-beats 拉高成「舞台＋三段捲動距離」，舞台 sticky 停在畫面中間；
+     舞台在區塊裡往下移了多少，就決定現在是第幾拍。下方圓點點了會捲到那一拍的位置。
+     使用者關閉動態效果、瀏覽器太舊、或螢幕太矮放不下舞台時不啟動，維持三張並排的卡片。 */
+  function setupBeats() {
+    var beats = document.getElementById('beats');
+    if (!beats) return;
+    var stage = beats.querySelector('.dz-beats__stage');
+    var items = beats.querySelectorAll('.dz-beat');
+    var dots = beats.querySelectorAll('.dz-dot');
+    if (!stage || !items.length || items.length !== dots.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+    var tall = window.matchMedia('(min-height: 560px)');
+    var active = -1;
+    var ticking = false;
+
+    function setActive(i) {
+      if (i === active) return;
+      active = i;
+      Array.prototype.forEach.call(items, function (el, k) {
+        if (k === i) el.classList.add('is-active');
+        else el.classList.remove('is-active');
+      });
+      Array.prototype.forEach.call(dots, function (d, k) {
+        if (k === i) d.setAttribute('aria-current', 'step');
+        else d.removeAttribute('aria-current');
+      });
+    }
+
+    function range() { return beats.offsetHeight - stage.offsetHeight; }
+
+    function update() {
+      ticking = false;
+      if (!beats.classList.contains('is-scrolly')) return;
+      var moved = stage.getBoundingClientRect().top - beats.getBoundingClientRect().top;
+      var r = range();
+      var p = r > 0 ? moved / r : 0;
+      setActive(Math.max(0, Math.min(items.length - 1, Math.floor(p * items.length))));
+    }
+    function requestUpdate() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    function apply() {
+      active = -1;
+      if (tall.matches) {
+        beats.classList.add('is-scrolly');
+        update();
+      } else {
+        beats.classList.remove('is-scrolly');
+        Array.prototype.forEach.call(items, function (el) { el.classList.remove('is-active'); });
+        Array.prototype.forEach.call(dots, function (d) { d.removeAttribute('aria-current'); });
+      }
+    }
+
+    beats.addEventListener('click', function (e) {
+      var dot = e.target.closest('.dz-dot');
+      if (!dot || !beats.classList.contains('is-scrolly')) return;
+      var i = parseInt(dot.getAttribute('data-go'), 10);
+      var stickTop = parseFloat(window.getComputedStyle(stage).top) || 0;
+      var target = (i + 0.5) / items.length * range();
+      var y = window.scrollY + beats.getBoundingClientRect().top - stickTop + target;
+      window.scrollTo({ top: Math.round(y), behavior: 'smooth' });
+    });
+
+    var inObserver = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      inObserver.disconnect();
+      beats.classList.add('is-in');
+    }, { threshold: 0.35 });
+    inObserver.observe(stage);
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    if (tall.addEventListener) tall.addEventListener('change', apply);
+    else if (tall.addListener) tall.addListener(apply);
+    apply();
+  }
 
   /* ---------- Ch1 騎機車出門 ----------
      路線圖捲進畫面時，機車從住家沿 .ra-path 騎到辦公室門口；

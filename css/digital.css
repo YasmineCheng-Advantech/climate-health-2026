@@ -372,6 +372,76 @@
   .js .dz-code__toggle { cursor: default; }   /* 滑鼠移上去就會翻，不需要點 */
 }
 
+/* 正面數字下的一句小字、背面的說明 */
+.dz-code__cap {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.dz-code__msg {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.js .dz-code__msg { color: #fff; font-size: 18px; }
+
+/* 前往對應章節的按鈕。基本版（沒有 JS）放在卡片最下面。 */
+.dz-code__go {
+  display: inline-flex; align-items: center; gap: 6px;
+  align-self: center;
+  margin: 0 0 22px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--pink-300);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.dz-code__go:hover { color: var(--red-deep); }
+.dz-arrow {
+  width: 16px; height: 16px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* 翻字卡：按鈕疊在整張卡的透明按鈕上面，翻到背面才出現。
+   按鈕拿到鍵盤焦點時，卡片也跟著翻到背面。 */
+.js .dz-code__back { padding-bottom: 78px; }
+.js .dz-code__go {
+  position: absolute;
+  left: 50%; bottom: 24px;
+  z-index: 3;
+  margin: 0;
+  translate: -50% 0;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(80, 10, 20, .22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+}
+.js .dz-code.is-flipped .dz-code__go,
+.js .dz-code__go:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity .3s ease .3s;   /* 等卡片翻過一半、背面露出來再出現 */
+}
+@media (hover: hover) {
+  .js .dz-code:hover .dz-code__go {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity .3s ease .3s;
+  }
+}
+.js .dz-code:has(.dz-code__go:focus-visible) .dz-code__inner { transform: rotateY(180deg); }
+
 /* ==========================================================================
    4 Ch1 暴露跟著你的路徑走
    ========================================================================== */
@@ -898,6 +968,557 @@
 @keyframes dz-ring {
   from { opacity: .85; transform: scale(1); }
   to   { opacity: 0;   transform: scale(3.6); }
+}
+
+/* ==========================================================================
+   5 第 2 章 冬天才是高峰
+   ① 猜月份 → ② 長條圖揭曉 → ③ 看你的城市。互動邏輯在 js/digital.js 的 setupWinter。
+   ========================================================================== */
+.dz-winter {
+  background:
+    radial-gradient(900px 420px at 50% 0%, rgba(143, 188, 203, .22), transparent 70%),
+    #F7FAFB;
+}
+
+/* ① 猜猜看 */
+.dz-quiz { max-width: 720px; margin: 0 auto; text-align: center; }
+.dz-quiz__q {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 900;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.dz-quiz__hint { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.dz-quiz__months {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.dz-month {
+  padding: 10px 0;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s, transform .15s;
+}
+.dz-month:hover { border-color: var(--pink-300); color: var(--red); }
+.dz-month:active { transform: scale(.96); }
+.dz-month[aria-pressed="true"] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(224, 69, 63, .18), 0 8px 18px rgba(201, 39, 46, .25);
+}
+
+/* ② 答案 */
+.dz-peak {
+  position: relative;
+  max-width: 880px;
+  margin: 32px auto 0;
+  padding: 26px clamp(16px, 3vw, 36px) 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.dz-peak__answer { text-align: center; }
+.dz-peak__answer strong {
+  display: block;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--red);
+}
+.dz-peak__answer span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink-2); text-wrap: balance; }
+.dz-peak__note { margin-top: 12px; font-size: 12.5px; color: var(--muted); text-align: right; }
+
+/* 長條圖（桌機直式）。每根的 --n 是月份、決定排在第幾欄；--v 是高度比例（0～1）。
+   夏天的虛線框跟長條疊在同一列，所以每根都明確指定欄位，不交給自動排列。 */
+.dz-bars {
+  --gap: clamp(6px, 1.3vw, 16px);
+  --plot: 220px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  margin-top: 22px;
+  padding-top: 52px;   /* 長條上方留位置給「你猜的」「高峰」標籤 */
+}
+.dz-bar {
+  grid-column: var(--n);
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dz-bar__plot { position: relative; display: block; height: var(--plot); }
+.dz-bar__fill {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(var(--v) * 100%);
+  border-radius: 8px 8px 3px 3px;
+  background: #EADDDE;
+  transform-origin: 50% 100%;
+}
+.dz-bar.is-summer .dz-bar__fill { background: #BEB6B8; }
+.dz-bar.is-peak .dz-bar__fill { background: linear-gradient(180deg, var(--red-bright), var(--red)); }
+.dz-bar__month {
+  padding-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dz-bar.is-peak .dz-bar__month { color: var(--red); font-weight: 700; }
+
+.dz-bar__tags {
+  position: absolute;
+  left: 50%; bottom: calc(var(--v) * 100% + 6px);
+  translate: -50% 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dz-bar__flag,
+.dz-bar__guess {
+  display: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.dz-bar.is-peak .dz-bar__flag { display: block; background: var(--red); color: #fff; }
+.dz-bar.is-guess .dz-bar__guess { display: block; background: var(--ink); color: #fff; }
+
+/* 6～8 月的虛線框：下緣對齊長條底部（底下的月份文字約 28px 高）。
+   框上的字壓在上框線上，才不會跟長條上方的「你猜的」標籤撞在一起。 */
+.dz-bars__summer {
+  grid-column: 6 / 9;
+  grid-row: 1;
+  align-self: end;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: calc(var(--plot) * .74);
+  margin: 0 calc(var(--gap) / -2) 24px;
+  border: 2px dashed #B3ABAD;
+  border-radius: 14px;
+  pointer-events: none;
+}
+.dz-bars__summer span {
+  margin-top: -.85em;
+  padding: 0 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.dz-bars__summer em { font-style: normal; font-size: 1.15em; color: var(--red); }
+.dz-bars__wait { display: none; }
+
+/* 揭曉前（JS 加上 .is-armed）：長條收起來、顏色一致，答案、標籤、夏天框先藏起來 */
+.dz-peak.is-armed .dz-bar__fill { transform: scaleY(0); }
+.dz-peak.is-armed:not(.is-revealed) .dz-bar .dz-bar__fill { background: #EADDDE; }
+.dz-peak.is-armed:not(.is-revealed) .dz-bar__flag,
+.dz-peak.is-armed:not(.is-revealed) .dz-bar__guess { display: none; }
+.dz-peak.is-armed:not(.is-revealed) .dz-bar.is-peak .dz-bar__month { color: var(--muted); font-weight: 400; }
+.dz-peak.is-armed .dz-peak__answer,
+.dz-peak.is-armed .dz-bars__summer { transition: opacity .5s ease, translate .5s ease; }
+.dz-peak.is-armed:not(.is-revealed) .dz-peak__answer { opacity: 0; translate: 0 8px; }
+.dz-peak.is-armed:not(.is-revealed) .dz-bars__summer { opacity: 0; }
+/* 揭曉前每個月先留一格淡色空位，看得出「這裡會長出長條」，不會像一塊空白 */
+.dz-peak.is-armed .dz-bar__plot {
+  border-radius: 8px 8px 3px 3px;
+  transition: background-color .4s ease;
+}
+.dz-peak.is-armed:not(.is-growing) .dz-bar__plot { background: #F8F3F4; }
+.dz-peak.is-armed:not(.is-growing) .dz-bars__wait {
+  display: grid;
+  place-items: center;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: relative; z-index: 1;   /* 疊在長條空位上面 */
+  margin-bottom: 28px;
+}
+.dz-bars__wait span {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--ink-2);
+}
+
+/* 長出來：從 1 月依序，一根晚 90ms；長完（.is-revealed）高峰轉紅、標籤彈出 */
+.dz-peak.is-armed.is-growing .dz-bar__fill {
+  transform: none;
+  transition:
+    transform .6s cubic-bezier(.3, .7, .2, 1) calc((var(--n) - 1) * 90ms),
+    background-color .5s ease;
+}
+.dz-peak.is-revealed .dz-bar.is-peak .dz-bar__flag { animation: dz-pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.dz-peak.is-revealed .dz-bar.is-guess .dz-bar__guess { animation: dz-pop .45s cubic-bezier(.3, 1.6, .5, 1) .12s backwards; }
+@keyframes dz-pop { from { opacity: 0; scale: .5; } }
+
+/* ③ 看你的城市 */
+.dz-next {
+  display: flex; flex-direction: column; align-items: center;
+  max-width: 640px;
+  margin: 36px auto 0;
+  text-align: center;
+}
+.dz-next__title { font-size: clamp(22px, 2.6vw, 28px); font-weight: 900; line-height: 1.4; color: var(--ink); }
+.dz-next__text { margin-top: 2px; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
+.dz-next__btn { margin-top: 18px; }
+.dz-next__btn .dz-arrow { width: 18px; height: 18px; }
+.dz-next__tag {
+  margin-top: 12px;
+  padding: 3px 16px;
+  border: 1.5px solid var(--red);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 700;
+}
+.dz-next__foot {
+  margin-top: 18px;
+  padding: 10px 18px;
+  border: 1px dashed #CFC6C8;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   7 第 3 章 知道≠做到
+   三拍：知道 → 做到 → 沒空。互動邏輯在 js/digital.js 的 setupBeats。
+   ========================================================================== */
+/* 標題兩行時文字框會撐滿整行寬，心電圖線就被推到最外側；限制寬度讓線貼著字 */
+.dz-gap .dz-head__title > span { max-width: 12.5em; }
+.dz-gap {
+  background:
+    radial-gradient(900px 420px at 50% 0%, rgba(242, 201, 206, .40), transparent 70%),
+    var(--pink-100);
+}
+
+/* 基本版（保底版）：三張卡並排，窄螢幕上下排 */
+.dz-beats__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.dz-beat {
+  padding: 24px clamp(18px, 2.4vw, 30px) 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.dz-beat__step {
+  display: inline-block;
+  padding: 1px 12px;
+  border-radius: 999px;
+  background: var(--pink-200);
+  color: var(--red);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.dz-beat__title {
+  margin-top: 10px;
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: balance;
+  word-break: keep-all;      /* 只在逗號處換行，不會斷成「沒把氣／候和心臟」 */
+  overflow-wrap: anywhere;
+}
+.dz-beat__text { margin-top: 8px; font-size: 15px; line-height: 1.85; color: var(--ink-2); text-wrap: pretty; }
+.dz-beat__note { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.dz-beats__dots { display: none; }
+
+/* 橫條：--v 是百分比數字，--max 是軸的最大值（長度依真實比例），右邊預留 3.6em 給數字。
+   第二拍的數字都在 35% 以下，軸改成 0～50% 才看得出差距。 */
+.dz-hbars { --max: 100; display: grid; gap: 10px; margin-top: 16px; }
+.dz-hbars--half { --max: 50; margin-top: 8px; }
+.dz-hbar {
+  display: grid;
+  grid-template-columns: 6.4em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.dz-hbar__label {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-align: right;
+  text-wrap: balance;
+  word-break: keep-all;   /* 中文只在 <wbr> 換行，不會斷成「長時間戶／外通勤者」 */
+}
+/* 第二拍的組別名稱比較長（長時間戶外通勤者），標籤欄放寬，桌機不換行 */
+.dz-hbars--half .dz-hbar { grid-template-columns: 8.4em minmax(0, 1fr); }
+.dz-hbar__track { position: relative; height: 26px; }
+.dz-hbar__fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: flex-end;
+  width: calc((100% - 3.6em) * var(--v) / var(--max));
+  border-radius: 4px 8px 8px 4px;
+  background: #E4D6D8;
+}
+.dz-hbar__val {
+  position: absolute;
+  left: calc((100% - 3.6em) * var(--v) / var(--max) + 8px);
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dz-hbar__fill .dz-hbar__val { position: static; translate: none; padding-right: 8px; color: #fff; }
+.dz-hbar--key .dz-hbar__label { color: var(--red); }
+.dz-hbar--key .dz-hbar__fill,
+.dz-hbar--out .dz-hbar__fill { background: linear-gradient(90deg, var(--red), var(--red-bright)); }
+.dz-hbar--rest .dz-hbar__fill { background: #C9C2C4; }
+/* 心血管那條往右補一段虛線，拉到跟呼吸道一樣長 */
+.dz-hbar__gap {
+  position: absolute; top: 0; bottom: 0;
+  left: calc((100% - 3.6em) * var(--v) / var(--max));
+  width: calc((100% - 3.6em) * (var(--gap) - var(--v)) / var(--max));
+  display: grid; place-items: center;
+  border: 2px dashed var(--red-bright);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: rgba(224, 69, 63, .06);
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.dz-hbar__tbd {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  display: flex; align-items: center;
+  padding: 0 10px;
+  border: 1.5px dashed #C9C2C4;
+  border-radius: 4px 8px 8px 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.dz-flag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #FFF1D6;
+  color: #8A5E0F;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.dz-hgroup { margin-top: 14px; }
+.dz-hgroup__name { font-size: 14.5px; font-weight: 900; color: var(--ink); }
+
+/* 第三拍：37% ＋ 斷橋 */
+.dz-bridge__big { margin-top: 12px; text-align: center; }
+.dz-bridge__big strong {
+  display: block;
+  font-size: clamp(52px, 6vw, 72px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+.dz-bridge__big strong small { font-size: .5em; margin-left: .04em; }
+.dz-bridge__big > span { display: block; margin-top: 6px; font-size: 18px; font-weight: 900; color: var(--ink); }
+.dz-bridge__big > small { display: block; font-size: 12.5px; color: var(--muted); }
+
+.dz-bridge {
+  display: grid;
+  grid-template-columns: minmax(54px, 17%) minmax(0, 1fr) minmax(54px, 17%);
+  margin-top: 16px;
+}
+.dz-cliff {
+  display: grid; place-items: center;
+  min-height: 112px;
+  background: linear-gradient(180deg, #E2D9DB, #CEC4C6);
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.dz-cliff--l { border-radius: 12px 0 0 12px; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
+.dz-cliff--r { border-radius: 0 12px 12px 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 16% 100%); }
+.dz-bridge__gap { padding: 0 4px; }
+.dz-bridge__planks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.dz-plank {
+  display: grid; place-items: center;
+  height: 24px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--red-bright), var(--red));
+  box-shadow: 0 3px 8px rgba(120, 15, 25, .22);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+.dz-bridge__list { display: grid; gap: 4px; margin-top: 10px; padding: 0 6px; text-align: left; }
+.dz-bridge__list li { display: flex; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.dz-bridge__list li span { color: var(--red); font-weight: 900; }
+
+/* ---------- 捲動版（JS 加上 .is-scrolly）----------
+   區塊拉高成「舞台高度＋三段捲動距離」，舞台 sticky 停在畫面中間；
+   捲到第幾段就顯示第幾拍（.is-active）。三拍疊在同一個 grid 格子裡，舞台高度取最高的那拍。 */
+.dz-beats.is-scrolly {
+  --vh: 100vh;
+  --stage-h: min(calc(var(--vh) - var(--nav-h) - 32px), 600px);
+  --step: calc(var(--vh) * .7);
+  height: calc(var(--stage-h) + 3 * var(--step));
+}
+@supports (height: 100svh) {
+  .dz-beats.is-scrolly { --vh: 100svh; }
+}
+.is-scrolly .dz-beats__stage {
+  position: sticky;
+  top: calc(var(--nav-h) + 16px + (var(--vh) - var(--nav-h) - 32px - var(--stage-h)) / 2);
+  height: var(--stage-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.is-scrolly .dz-beats__list { width: min(100%, 760px); grid-template-columns: minmax(0, 1fr); }
+.is-scrolly .dz-beat {
+  grid-area: 1 / 1;
+  opacity: 0;
+  translate: 0 18px;
+  pointer-events: none;
+  transition: opacity .35s ease, translate .35s ease;
+}
+.is-scrolly .dz-beat.is-active { opacity: 1; translate: 0 0; pointer-events: auto; }
+
+.is-scrolly .dz-beats__dots { display: flex; gap: 12px; }
+.dz-dot {
+  position: relative;
+  width: 12px; height: 12px;
+  padding: 0;
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color .2s, width .25s ease;
+}
+.dz-dot::after { content: ""; position: absolute; inset: -10px; }   /* 手指好點 */
+.dz-dot[aria-current] { width: 30px; background: var(--red); }
+
+/* 每一拍裡的動畫：輪到它、而且舞台已經進入畫面（.is-in）才播。
+   沒輪到時收回去，但延遲 .4s 才收，等這一拍淡出播完，免得看到東西突然縮回去。 */
+.is-scrolly .dz-hbar__fill { clip-path: inset(0 100% 0 0); transition: clip-path 0s .4s; }
+.is-scrolly.is-in .is-active .dz-hbar__fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path .8s cubic-bezier(.3, .7, .2, 1) calc(.2s + var(--k) * .25s);
+}
+.is-scrolly .dz-hbar__track > .dz-hbar__val,
+.is-scrolly .dz-hbar__tbd { opacity: 0; transition: opacity 0s .4s; }
+.is-scrolly.is-in .is-active .dz-hbar__track > .dz-hbar__val,
+.is-scrolly.is-in .is-active .dz-hbar__tbd { opacity: 1; transition: opacity .4s ease calc(.8s + var(--k) * .25s); }
+.is-scrolly .dz-hbar__gap { opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 0s .4s, clip-path 0s .4s; }
+.is-scrolly.is-in .is-active .dz-hbar__gap {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transition: opacity .3s ease 1.55s, clip-path .6s ease 1.55s;
+}
+/* 第三拍：斷橋先在，37% 隨後放大，三塊橋板再依序落下 */
+.is-scrolly .dz-bridge__big strong { opacity: 0; scale: .5; transition: opacity 0s .4s, scale 0s .4s; }
+.is-scrolly.is-in .is-active .dz-bridge__big strong {
+  opacity: 1;
+  scale: 1;
+  transition: opacity .35s ease .35s, scale .6s cubic-bezier(.3, 1.5, .5, 1) .35s;
+}
+.is-scrolly .dz-plank {
+  opacity: 0;
+  translate: 0 -46px;
+  rotate: calc(-8deg + var(--k) * 8deg);
+  transition: opacity 0s .4s, translate 0s .4s, rotate 0s .4s;
+}
+.is-scrolly.is-in .is-active .dz-plank {
+  opacity: 1;
+  translate: 0 0;
+  rotate: 0deg;
+  transition:
+    opacity .2s ease calc(1s + var(--k) * .35s),
+    translate .55s cubic-bezier(.4, 1.6, .6, 1) calc(1s + var(--k) * .35s),
+    rotate .55s ease calc(1s + var(--k) * .35s);
+}
+.is-scrolly .dz-bridge__list li { opacity: 0; transition: opacity 0s .4s; }
+.is-scrolly.is-in .is-active .dz-bridge__list li { opacity: 1; transition: opacity .4s ease calc(1.25s + var(--k) * .35s); }
+
+/* 關閉動態效果：全站已把動畫時間縮成 0，這裡再把排隊用的延遲拿掉，長條才會一次出現 */
+@media (prefers-reduced-motion: reduce) {
+  .dz-peak.is-armed.is-growing .dz-bar__fill { transition-delay: 0s; }
+}
+
+/* 手機：月份按鈕 4×3，長條圖改成橫向、月份在左邊（--v 改決定寬度） */
+@media (max-width: 600px) {
+  .dz-quiz__months { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+  .dz-bars {
+    --gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(12, auto);
+    row-gap: var(--gap);
+    padding-top: 0;
+  }
+  .dz-bar { grid-column: 1; grid-row: var(--n); flex-direction: row; align-items: center; }
+  .dz-bar__month { order: -1; flex: none; width: 2.9em; padding: 0 8px 0 0; text-align: right; }
+  .dz-bar__plot { flex: 1; height: 22px; }
+  .dz-bar__fill {
+    top: 0; right: auto;
+    height: auto;
+    width: calc(var(--v) * (100% - 6.8em));
+    border-radius: 3px 8px 8px 3px;
+    transform-origin: 0 50%;
+  }
+  .dz-bar.is-peak .dz-bar__fill { background: linear-gradient(90deg, var(--red), var(--red-bright)); }
+  .dz-bar__tags {
+    left: calc(var(--v) * (100% - 6.8em) + 6px);
+    bottom: auto; top: 50%;
+    translate: 0 -50%;
+    flex-direction: row;
+  }
+  .dz-bars__summer {
+    grid-column: 1;
+    grid-row: 6 / 9;
+    align-self: stretch;
+    align-items: center;
+    justify-content: flex-end;
+    height: auto;
+    margin: -4px -6px -4px calc(2.9em - 10px);
+  }
+  .dz-bars__summer span { margin: 0 10px 0 0; }
+  .dz-peak.is-armed .dz-bar__fill { transform: scaleX(0); }
+  .dz-peak.is-armed .dz-bar__plot { border-radius: 3px 8px 8px 3px; }
+  .dz-peak.is-armed:not(.is-growing) .dz-bars__wait { grid-row: 1 / -1; margin: 0; padding-left: 2.9em; }
+
+  .dz-beat { padding: 20px 18px; }
+  .dz-hbar,
+  .dz-hbars--half .dz-hbar { grid-template-columns: 5.4em minmax(0, 1fr); gap: 8px; }
+  .dz-hbar__label { font-size: 13px; }
 }
 
 /* ==========================================================================
