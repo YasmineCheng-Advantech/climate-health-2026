@@ -16,7 +16,7 @@
 ```
 btnet_web/
 ├── index.html          活動主頁（單頁式）
-├── digital.html        白皮書數位專區（主張、數字牆、Ch1 路徑、Ch2 六都地圖）
+├── digital.html        白皮書數位專區（主張、三大關鍵密碼、Ch1 路徑、Ch2 冬天高峰＋六都地圖、Ch3 知道≠做到）
 ├── privacy.html        隱私權與 Cookie 說明
 ├── 404.html            找不到頁面（樣式內嵌，不依賴外部 CSS）
 ├── .nojekyll           告訴 GitHub Pages 不要跑 Jekyll 處理
@@ -27,17 +27,20 @@ btnet_web/
 ├── js/
 │   ├── main.js         導覽、卡片展開、數字動畫、加入行事曆
 │   ├── animations.js   圖層視差、隨機加號、動畫暫停控制（兩頁共用）
-│   └── digital.js      數位專區的導覽與六都地圖點選；六都文案在檔案開頭的 CITIES
+│   └── digital.js      數位專區的導覽、翻字卡、各章互動；六都文案在檔案開頭的 CITIES
 ├── assets/
 │   ├── org-*.png       四個單位的 logo（設計提供的透明 PNG）
 │   ├── fx-*.png        雲＋閃電、漩渦的去背素材
 │   ├── kv.jpg          主視覺插畫（去背與裁切由 CSS 遮罩處理）
+│   ├── kv-title-*.png  數位專區主標的兩行字圖（從 KV 原稿解出的透明底，tools/cut-kv-assets.py 產生）
+│   ├── logo-prulife.png 數位專區導覽列的保誠人壽 logo（透明底，同一支工具產生）
 │   ├── speaker-1~4.jpg 講者照片（尚未提供，載入失敗會顯示 Coming soon）
 │   └── whitepaper.pdf  白皮書全文（尚未提供）
 ├── tools/
 │   ├── build-single.py   打包成可直接雙擊開啟的 preview.html
 │   ├── build-artifact.py 打包成發布私人預覽連結用的 artifact-preview.html
-│   └── build-map.py      重新產生 digital.html 裡的台灣縣市輪廓（g0v twgeojson）
+│   ├── build-map.py      重新產生 digital.html 裡的台灣縣市輪廓（g0v twgeojson）
+│   └── cut-kv-assets.py  從設計原稿裁出主標字圖與 logo（用法見下方）
 ├── 底圖.jpg            原始主視覺（保留備份，網頁實際引用 assets/kv.jpg）
 ├── README.md           本文件
 └── ARCHITECTURE.md     技術架構規劃
@@ -164,6 +167,28 @@ git push
 
 全部都尊重 `prefers-reduced-motion`，使用者若在系統關閉動態效果，動畫會自動停用。
 
+### 數位專區（digital.html）
+
+| 功能 | 位置 | 說明 |
+|---|---|---|
+| 翻字卡 | 三大關鍵密碼 | 滑鼠移上去或手機點一下翻面，背面有「看第 N 章」按鈕跳到對應章節 |
+| 騎機車出門 | Ch1 暴露跟著你的路徑走 | 機車沿通勤路線騎到辦公室，經過測站時燈號亮起，播完可「再騎一次」 |
+| 猜月份 | Ch2 冬天才是高峰 | 先點一個月份猜，長條圖依序長出來揭曉高峰；不點、直接往下捲也會揭曉 |
+| 六都地圖 | Ch2 六都互動地圖 | 進場依序上色，點城市切換說明卡與溫度 |
+| 捲動三拍 | Ch3 知道≠做到 | 畫面停住，往下捲依序切換「知道／做到／沒空」，下方圓點可直接跳 |
+
+關閉動態效果時，Ch3 改成三張卡片直接排出來（螢幕高度不到 560px 時也是），騎機車改成三站全亮的靜態圖；猜月份照樣可以猜，只是長條直接出現、不播動畫。
+
+### 重做主標字圖與 logo
+
+設計更新 KV 或 logo 時，重跑：
+
+```bash
+python tools/cut-kv-assets.py --kv <含標題的 KV 原稿.png> --logo <黑底 logo.png>
+```
+
+兩個參數可以只給一個。需要 `numpy` 和 `Pillow`。原稿的版面如果變了（字的位置、顏色），要先改檔案開頭的座標與色彩常數。
+
 ---
 
 ## 主視覺是怎麼組起來的
@@ -209,3 +234,10 @@ git push
 ## 待替換的內容
 
 目前頁面文案是設計稿用的示意內容，正式上線前請逐項確認。完整清單見 [ARCHITECTURE.md](ARCHITECTURE.md) 第 6 節。
+
+數位專區另外有幾處明確標示「待確認」，等 PM 提供數字後要回頭改：
+
+- **Ch2 長條圖**：12 個月的長條高度是暫放的示意值（不是真實資料），圖下標有「長條高度為示意，正式數據待確認」。數值在 `digital.html` 每根 `.dz-bar` 的 `--v`（0～1）。
+- **Ch3 第二拍**：長時間戶外通勤者「減少外出」23.2% 標「待核對」；其他受訪者的同一項顯示「數字待補」。
+- **Ch2 註腳**：「去年的白皮書以每月門診資料分析……」那句先用 `hidden` 藏起來，客戶同意後拿掉 `hidden`。
+- **Ch3 斷橋三塊橋板**：「今天就做的三件事」區塊還沒做，橋板目前沒有連結。
