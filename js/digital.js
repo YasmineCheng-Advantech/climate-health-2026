@@ -71,22 +71,69 @@
     });
   }
 
-  /* ---------- 目前所在區塊 highlight ---------- */
+  /* ---------- 白皮書專區下拉選單 ----------
+     桌機：滑鼠移上去就展開（CSS :hover）；點按鈕、鍵盤 Enter／Space 也能開關（.is-open）。
+     手機：在漢堡選單裡變成點一下展開的子選單。
+     點了選項之後加 .is-hushed，滑鼠還停在選單上也先收起來，移開才恢復 hover。 */
+  var drop = document.getElementById('navDrop');
+  var dropBtn = drop ? drop.querySelector('.dz-drop__btn') : null;
+  function setDrop(open) {
+    if (!drop) return;
+    drop.classList.toggle('is-open', open);
+    dropBtn.setAttribute('aria-expanded', String(open));
+  }
+  if (drop && dropBtn) {
+    dropBtn.addEventListener('click', function () {
+      drop.classList.remove('is-hushed');
+      setDrop(!drop.classList.contains('is-open'));
+    });
+    drop.addEventListener('click', function (e) {
+      if (!e.target.closest('a')) return;
+      setDrop(false);
+      drop.classList.add('is-hushed');
+    });
+    drop.addEventListener('mouseleave', function () {
+      drop.classList.remove('is-hushed');
+      if (window.matchMedia('(hover: hover) and (min-width: 861px)').matches) setDrop(false);
+    });
+    drop.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !drop.classList.contains('is-open')) return;
+      setDrop(false);
+      dropBtn.focus();
+    });
+    // 鍵盤 Tab 離開選單、或點到選單外面，就收起來（手機的漢堡選單打開時不收，免得點空白處就收合）
+    drop.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !drop.contains(e.relatedTarget) && !navMenu.classList.contains('is-open')) setDrop(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!drop.contains(e.target)) setDrop(false);
+    });
+  }
+
+  /* ---------- 目前所在區塊 highlight ----------
+     每個選項預設對應 href 那一區；data-spy 可以多列幾區（例如序言算首頁）。
+     下拉選單裡的章節亮起時，「白皮書專區」按鈕也一起亮。 */
   if (navMenu && 'IntersectionObserver' in window) {
     var links = Array.prototype.slice.call(navMenu.querySelectorAll('a[href^="#"]'));
-    var sections = links
-      .map(function (a) { return document.querySelector(a.getAttribute('href')); })
-      .filter(Boolean);
-
+    var owner = {};
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        links.forEach(function (a) {
-          a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
-        });
+        var current = owner[entry.target.id];
+        links.forEach(function (a) { a.classList.toggle('is-active', a === current); });
+        if (dropBtn) dropBtn.classList.toggle('is-active', !!(current && drop.contains(current)));
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach(function (s) { spy.observe(s); });
+
+    links.forEach(function (a) {
+      var ids = (a.getAttribute('data-spy') || a.getAttribute('href').slice(1)).split(/\s+/);
+      ids.forEach(function (id) {
+        var section = document.getElementById(id);
+        if (!section) return;
+        owner[id] = a;
+        spy.observe(section);
+      });
+    });
   }
 
   /* ---------- 三大關鍵密碼：翻字卡 ----------

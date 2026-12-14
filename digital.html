@@ -34,12 +34,23 @@
       <span></span><span></span><span></span>
     </button>
 
+    <!-- data-spy：捲到哪些區塊時這個選項要亮（序言算在首頁，六都地圖算在 CH2） -->
     <nav class="nav__menu" id="navMenu" aria-label="主選單">
-      <a href="#top">首頁</a>
-      <a href="#intro">序言</a>
+      <a href="#top" data-spy="top intro">首頁</a>
       <a href="#numbers">三大關鍵密碼</a>
-      <a href="#route">暴露跟著你的路徑走</a>
-      <a href="#cities">不同城市，不同的空氣暴露風險</a>
+      <div class="dz-drop" id="navDrop">
+        <button class="dz-drop__btn" type="button" aria-expanded="false" aria-controls="navDropPanel">
+          白皮書專區
+          <svg class="dz-drop__caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+        </button>
+        <div class="dz-drop__panel" id="navDropPanel">
+          <ul class="dz-drop__list">
+            <li style="--k: 0"><a href="#route"><span class="dz-drop__ch">CH1</span><span>暴露跟著你的路徑走</span></a></li>
+            <li style="--k: 1"><a href="#winter" data-spy="winter cities"><span class="dz-drop__ch">CH2</span><span>心血管急診的高峰，不在夏天，在冬天</span></a></li>
+            <li style="--k: 2"><a href="#knowdo"><span class="dz-drop__ch">CH3</span><span>知道要小心，跟真的做到，中間隔著一句「沒空」</span></a></li>
+          </ul>
+        </div>
+      </div>
       <a class="btn btn--sm btn--primary" href="assets/whitepaper.pdf" download>
         下載白皮書
         <svg class="dz-icon-dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>

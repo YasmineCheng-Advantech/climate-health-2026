@@ -34,7 +34,162 @@
 /* 861～960px 還是橫排選單，但寬度不夠放 15px 字＋26px 間距，收小一點 */
 @media (min-width: 861px) and (max-width: 960px) {
   .digital .nav__menu { gap: 16px; }
-  .digital .nav__menu a { font-size: 14px; }
+  .digital .nav__menu a,
+  .dz-drop__btn { font-size: 14px; }
+}
+
+/* ---------- 導覽列：白皮書專區下拉選單 ----------
+   .dz-drop__panel 在桌機是浮在導覽列下方的卡片，在手機是漢堡選單裡展開的子選單。
+   開關的邏輯在 js/digital.js；桌機滑鼠移上去由 CSS :hover 直接展開。 */
+.dz-drop { position: relative; }
+.dz-drop__btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dz-drop__btn:hover,
+.dz-drop__btn.is-active,
+.dz-drop.is-open .dz-drop__btn { color: var(--red); }
+.dz-drop__caret {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: rotate .25s ease;
+}
+.dz-drop.is-open .dz-drop__caret { rotate: 180deg; }
+
+.dz-drop__list { margin: 0; padding: 0; list-style: none; }
+.nav__menu .dz-drop__list a {
+  display: flex; align-items: baseline; gap: 10px;
+  color: var(--ink-2);
+}
+.nav__menu .dz-drop__list a:hover,
+.nav__menu .dz-drop__list a.is-active { color: var(--red); }
+.dz-drop__ch {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pink-200);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1.6;
+}
+
+/* 桌機：導覽列下方的卡片，淡入＋往下滑，三個選項依序出現 */
+@media (min-width: 861px) {
+  .dz-drop__panel {
+    position: absolute;
+    top: 100%; left: 50%;
+    translate: -50% 0;
+    margin-top: 18px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(43, 39, 41, .14);
+    transform-origin: 50% 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(.97);
+    transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
+  }
+  /* 按鈕跟卡片之間的空隙補一塊透明區，滑鼠往下移時 hover 不會斷掉 */
+  .dz-drop__panel::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 100%;
+    height: 22px;
+  }
+  /* 卡片上緣的小三角，指向「白皮書專區」 */
+  .dz-drop__panel::after {
+    content: "";
+    position: absolute;
+    top: -7px; left: 50%;
+    width: 12px; height: 12px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .nav__menu .dz-drop__list a {
+    padding: 11px 16px 11px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .nav__menu .dz-drop__list a:hover,
+  .nav__menu .dz-drop__list a:focus-visible,
+  .nav__menu .dz-drop__list a.is-active { background: var(--pink-100); }
+  .dz-drop__list li { opacity: 0; translate: 0 -4px; transition: opacity .12s ease, translate .12s ease; }
+
+  .dz-drop.is-open .dz-drop__panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .2s ease, transform .32s cubic-bezier(.2, .8, .25, 1.1);
+  }
+  .dz-drop.is-open .dz-drop__list li {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity .25s ease calc(.06s + var(--k) * .05s), translate .3s ease calc(.06s + var(--k) * .05s);
+  }
+}
+@media (hover: hover) and (min-width: 861px) {
+  .dz-drop:hover .dz-drop__btn { color: var(--red); }
+  .dz-drop:not(.is-hushed):hover .dz-drop__caret { rotate: 180deg; }
+  .dz-drop:not(.is-hushed):hover .dz-drop__panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .2s ease, transform .32s cubic-bezier(.2, .8, .25, 1.1);
+  }
+  .dz-drop:not(.is-hushed):hover .dz-drop__list li {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity .25s ease calc(.06s + var(--k) * .05s), translate .3s ease calc(.06s + var(--k) * .05s);
+  }
+}
+
+/* 手機：漢堡選單裡的一列，點一下往下展開子選單 */
+@media (max-width: 860px) {
+  .dz-drop { border-bottom: 1px solid var(--line); }
+  .dz-drop__btn {
+    width: 100%;
+    justify-content: space-between;
+    padding: 14px 4px;
+    font-size: 16px;
+  }
+  .dz-drop__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .3s ease, visibility 0s linear .3s;
+  }
+  .dz-drop.is-open .dz-drop__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows .3s ease;
+  }
+  .dz-drop__list { min-height: 0; overflow: hidden; }
+  .dz-drop.is-open .dz-drop__list { padding-bottom: 8px; }
+  .nav__menu .dz-drop__list a {
+    padding: 10px 4px 10px 12px;
+    border-bottom: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  /* 長標題換行時在逗號處斷，不要只剩「沒空」掉到下一行 */
+  .dz-drop__list a > span:last-child { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 }
 
 .dz-icon-dl {
