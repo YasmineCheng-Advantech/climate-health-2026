@@ -1,7 +1,7 @@
 /* =============================================================
    白皮書數位專區（digital.html）— 前端互動
    導覽列、目前區塊高亮、三大關鍵密碼翻字卡、第 1 章騎機車出門、
-   第 2 章冬天才是高峰（猜月份＋長條圖）、六都地圖（點選與動畫）、第 3 章知道≠做到（三拍）。
+   第 2 章冬天才是高峰（猜月份＋長條圖）、六都地圖（點選與動畫）、第 3 章知道≠做到（三拍＋卡片變木板）。
    主視覺的動態沿用 js/animations.js。
    ============================================================= */
 (function () {
@@ -172,6 +172,7 @@
   setupRide();
   setupWinter();
   setupBeats();
+  setupBridge();
 
   /* ---------- 第 2 章 冬天才是高峰 ----------
      點月份：那顆按鈕亮起來，捲到長條圖並揭曉答案，那個月的長條標「你猜的」。
@@ -232,6 +233,101 @@
     passObserver.observe(row);
   }
 
+  /* ---------- 第 3 章第三拍：卡片變木板 ----------
+     點一件事：那張卡片縮小、劃一道弧線飛進斷橋的缺口，落地變成一塊木板，按鈕改成「已鋪設」。
+     不管先點哪一件，木板都從「知道」那側往右鋪；動畫還在播時又點了別件，就排隊依序鋪。
+     三件都鋪好：「做到」那岸亮起來、出現結語。「重新體驗」清掉重來。
+     關閉動態效果時不飛，點了直接鋪好。沒有 JS 時 HTML 本身就是鋪好的樣子。 */
+  function setupBridge() {
+    var bridge = document.getElementById('bridge');
+    if (!bridge) return;
+    var beat = bridge.closest('.dz-beat');
+    var planks = bridge.querySelectorAll('.dz-plank');
+    var acts = beat.querySelectorAll('.dz-act');
+    var msg = beat.querySelector('.dz-bridge__msg');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var NUM = ['①', '②', '③'];
+    var MSG = msg.textContent;
+    var laid = 0;
+    var queue = [];
+    var running = false;
+    var round = 0;   // 每按一次「重新體驗」加 1，舊的動畫回來時看到號碼不同就不再動作
+
+    function reset() {
+      round++;
+      queue = [];
+      running = false;
+      laid = 0;
+      Array.prototype.forEach.call(planks, function (p) { p.classList.remove('is-laid'); p.textContent = ''; });
+      Array.prototype.forEach.call(acts, function (b) { b.setAttribute('aria-pressed', 'false'); });
+      Array.prototype.forEach.call(beat.querySelectorAll('.dz-flyer'), function (f) { f.parentNode.removeChild(f); });
+      beat.classList.remove('is-built');
+      msg.textContent = '';
+    }
+
+    function fly(btn, plank, done) {
+      if (reduce.matches || typeof beat.animate !== 'function') { done(); return; }
+      var c = beat.getBoundingClientRect();
+      var r = btn.getBoundingClientRect();
+      var s = plank.getBoundingClientRect();
+      var f = document.createElement('div');
+      f.className = 'dz-flyer';
+      f.setAttribute('aria-hidden', 'true');
+      f.textContent = btn.querySelector('.dz-act__t').textContent;
+      f.style.left = (r.left - c.left) + 'px';
+      f.style.top = (r.top - c.top) + 'px';
+      f.style.width = r.width + 'px';
+      f.style.height = r.height + 'px';
+      beat.appendChild(f);
+      var dx = s.left - r.left, dy = s.top - r.top;
+      var sx = s.width / r.width, sy = s.height / r.height;
+      var anim = f.animate([
+        { transform: 'translate(0, 0) scale(1, 1)', borderRadius: '14px' },
+        { offset: 0.5, transform: 'translate(' + dx * 0.5 + 'px, ' + (dy * 0.5 - 50) + 'px) scale(' + (1 + sx) / 2 + ', ' + (1 + sy) / 2 + ')', color: 'rgba(0, 0, 0, 0)' },
+        { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ', ' + sy + ')', backgroundColor: '#D9A060', borderColor: 'rgba(0, 0, 0, 0)', color: 'rgba(0, 0, 0, 0)', borderRadius: '5px' }
+      ], { duration: 720, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+      anim.onfinish = function () {
+        if (f.parentNode) f.parentNode.removeChild(f);
+        done();
+      };
+    }
+
+    function next() {
+      if (!queue.length) { running = false; return; }
+      running = true;
+      var mine = round;
+      var btn = queue.shift();
+      var plank = planks[laid++];
+      fly(btn, plank, function () {
+        if (mine !== round) return;
+        plank.textContent = NUM[+btn.getAttribute('data-act')];
+        plank.classList.add('is-laid');
+        setTimeout(function () {
+          if (mine !== round) return;
+          if (laid === planks.length) {
+            beat.classList.add('is-built');
+            msg.textContent = MSG;
+          }
+          next();
+        }, reduce.matches ? 0 : 380);
+      });
+    }
+
+    beat.addEventListener('click', function (e) {
+      var btn = e.target.closest('.dz-act');
+      if (btn) {
+        if (btn.getAttribute('aria-pressed') === 'true') return;
+        btn.setAttribute('aria-pressed', 'true');
+        queue.push(btn);
+        if (!running) next();
+        return;
+      }
+      if (e.target.closest('.dz-bridge__again')) reset();
+    });
+
+    reset();
+  }
+
   /* ---------- 第 3 章 知道≠做到：三拍 ----------
      .dz-beats 拉高成「舞台＋三段捲動距離」，舞台 sticky 停在畫面中間；
      舞台在區塊裡往下移了多少，就決定現在是第幾拍。下方圓點點了會捲到那一拍的位置。
@@ -283,6 +379,10 @@
       active = -1;
       if (tall.matches) {
         beats.classList.add('is-scrolly');
+        if (stage.scrollHeight > stage.clientHeight + 1) {
+          beats.classList.remove('is-scrolly');
+          return;
+        }
         update();
       } else {
         beats.classList.remove('is-scrolly');
@@ -308,11 +408,19 @@
     }, { threshold: 0.35 });
     inObserver.observe(stage);
 
+    var resizeTimer;
     window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
+    window.addEventListener('resize', function () {
+      requestUpdate();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(apply, 200);   // 視窗大小變了，重新判斷舞台放不放得下
+    });
     if (tall.addEventListener) tall.addEventListener('change', apply);
     else if (tall.addListener) tall.addListener(apply);
     apply();
+    // 字型還沒載入時字比較寬、卡片比較高，載完再量一次
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
+    window.addEventListener('load', apply);
   }
 
   /* ---------- Ch1 騎機車出門 ----------

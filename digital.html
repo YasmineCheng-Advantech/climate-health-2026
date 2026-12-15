@@ -622,15 +622,15 @@
   <!-- ============ 7 第 3 章 知道≠做到 ============
        依 2026/12/11 線上專區設計說明「區塊二 CH3」，同一區塊裡分三拍：
          ① 知道：三條橫條由上往下長出來；心血管那條是紅色，往右補一段虛線拉到跟呼吸道一樣長，標「落差」
-         ② 做到：長時間戶外通勤者（紅）對其他受訪者（灰），比「減少外出」和「檢視保險保障」
-         ③ 沒空：左右兩座懸崖「知道」「做到」，中間斷開；37% 放大出現，三塊橋板依序落下補起來
+         ② 做到：長時間戶外通勤者（海藍）對其他受訪者（灰），比「減少外出」和「檢視保險保障」
+         ③ 沒空：左右兩座懸崖「知道」「做到」，中間斷開；37% 放大出現，讀者點一件事，那張卡片就飛進缺口變成木板
        往下捲時畫面固定、三拍依序換（js/digital.js 的 setupBeats），也可以點下方三個圓點切換。
        使用者關閉動態效果、沒有 JS、或螢幕太矮時，改成三張並排的卡片（手機上下排），內容相同。
 
        49.1%（知道）的分母是全部受訪者，37%（沒空）的分母只是「沒採取防護的人」，
        不能畫在同一條軸上，所以刻意分在第一拍和第三拍。
        ⚠ 待確認：熱傷害 68.8% 取自設計說明的示意圖；23.2% 屬於哪一組待核對；
-         其他受訪者「減少外出」的比例待補；三塊橋板之後要連到「今天就做的三件事」區塊（尚未製作）。 -->
+         其他受訪者「減少外出」的比例待補；三件事之後要連到「今天就做的三件事」區塊（尚未製作）。 -->
   <section class="dz-section dz-gap" id="knowdo">
     <div class="container">
       <header class="dz-head">
@@ -680,30 +680,36 @@
               <p class="dz-beat__note">各組有採取這項行動的比例</p>
             </article>
 
-            <!-- ③ 沒空
-                 三塊橋板的文字取自設計說明的示意圖；之後要連到「今天就做的三件事」區塊，
-                 那一區做好之後把 .dz-plank 改成 <a href="#…">。 -->
+            <!-- ③ 沒空：卡片變木板
+                 點下面任一件事，那張卡片會飛進斷橋的缺口、變成一塊木板（js/digital.js 的 setupBridge）。
+                 不管先點哪一件，木板都從「知道」那側往右鋪；三件都鋪好才出現結語，「重新體驗」可以清掉重來。
+                 沒有 JS 時三塊木板直接是鋪好的樣子，三件事當成清單、結語直接顯示。
+                 文字照 CH3 第三拍互動視覺執行稿；之後要連到「今天就做的三件事」區塊（尚未製作）。 -->
             <article class="dz-beat dz-beat--gap" aria-labelledby="beatTitle3">
               <p class="dz-beat__step">③ 沒空</p>
               <h3 class="dz-beat__title" id="beatTitle3">中間隔著一句「沒空」</h3>
-              <p class="dz-bridge__big"><strong>37<small>%</small></strong><span>平時沒空注意</span><small>（沒採取防護的人當中）</small></p>
-              <div class="dz-bridge">
+              <p class="dz-bridge__big"><strong>37<small>%</small></strong><span>平時沒空注意</span><small>未採取防護措施的受訪者當中</small></p>
+              <div class="dz-bridge" id="bridge">
                 <span class="dz-cliff dz-cliff--l">知道</span>
-                <div class="dz-bridge__gap">
-                  <div class="dz-bridge__planks" aria-hidden="true">
-                    <span class="dz-plank" style="--k: 0">①</span>
-                    <span class="dz-plank" style="--k: 1">②</span>
-                    <span class="dz-plank" style="--k: 2">③</span>
-                  </div>
-                  <ol class="dz-bridge__list">
-                    <li style="--k: 0"><span aria-hidden="true">①</span>設定一次通知</li>
-                    <li style="--k: 1"><span aria-hidden="true">②</span>工作地加入常用地點</li>
-                    <li style="--k: 2"><span aria-hidden="true">③</span>冬夜室溫保持 18°C 以上</li>
-                  </ol>
+                <div class="dz-bridge__gap" aria-hidden="true">
+                  <span class="dz-plank">①</span>
+                  <span class="dz-plank">②</span>
+                  <span class="dz-plank">③</span>
                 </div>
                 <span class="dz-cliff dz-cliff--r">做到</span>
               </div>
-              <p class="dz-beat__text">沒採取防護的人裡，37% 說「平時沒空注意」。所以我們把它縮小成三件一次就能做完的事。</p>
+              <p class="dz-bridge__hint">點一件事，幫自己鋪上一塊木板</p>
+              <ul class="dz-acts">
+                <li><button type="button" class="dz-act" data-act="0" aria-pressed="false"><span class="dz-act__n" aria-hidden="true">①</span><span class="dz-act__t">設定一次通知</span><span class="dz-act__ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>已鋪設</span></button></li>
+                <li><button type="button" class="dz-act" data-act="1" aria-pressed="false"><span class="dz-act__n" aria-hidden="true">②</span><span class="dz-act__t">工作地加入常用地點</span><span class="dz-act__ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>已鋪設</span></button></li>
+                <li><button type="button" class="dz-act" data-act="2" aria-pressed="false"><span class="dz-act__n" aria-hidden="true">③</span><span class="dz-act__t">冬夜室溫保持 18°C 以上</span><span class="dz-act__ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>已鋪設</span></button></li>
+              </ul>
+              <div class="dz-bridge__end">
+                <p class="dz-bridge__msg" aria-live="polite">從知道到做到，就從今天開始！</p>
+                <button type="button" class="dz-bridge__again">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>重新體驗
+                </button>
+              </div>
             </article>
 
           </div>
